@@ -10,6 +10,8 @@ import ServiceApptForm from '@/components/ServiceApptForm'
 import CallPicker from '@/components/CallPicker'
 import { SERVICE_BRANCH_CODES } from '@/lib/serviceAppt'
 import { SVC_PHOTO, BP_STEPS } from '@/lib/serviceMedia'
+import { SKILL_2026 } from '@/lib/awards'
+import AwardPhotoGrid from '@/components/AwardPhotoGrid'
 
 /** รูปบนการ์ดบริการ — ผูกกับไอคอน (ข้อความการ์ดแก้ในหลังบ้านได้ แต่ไอคอนเป็นตัวบอกว่าการ์ดไหนคืออะไร) */
 /** เวลาปิดของฝ่ายบริการ (เจ้าของสั่ง 23 ก.ย.) */
@@ -113,6 +115,17 @@ export default async function ServicePage() {
               <Link className="btn btn-outline btn-lg" href="/rental"><Icon name="key" size={20} />รถเช่า</Link>
             )}
           </div>
+        </section>
+        {/* 22 พ.ย. 2569 รางวัลทีมช่างจากงาน BYD Skill Contest 2026 (รูปชุดเดียวกับหน้า /awards) */}
+        <section className="section" id="team-awards" style={{ scrollMarginTop: 90 }}>
+          <div className="sec-head">
+            <div>
+              <h2>ทีมช่างที่ได้รางวัลจาก BYD</h2>
+              <p>{SKILL_2026.lead}</p>
+            </div>
+            <Link className="sec-link" href="/awards#tech">ดูรางวัลทั้งหมด <Icon name="chev" size={16} /></Link>
+          </div>
+          <AwardPhotoGrid photos={[SKILL_2026.team, SKILL_2026.medals, SKILL_2026.trophies]} cols={3} />
         </section>
         <section className="section" id="body-paint" style={{ scrollMarginTop: 90 }}>
           <div className="sec-head">

@@ -5,7 +5,8 @@ import Icon from '@/components/Icons'
 import { mediaOf } from '@/components/CarImage'
 import Jsonld, { SITE } from '@/components/Jsonld'
 import CallPicker from '@/components/CallPicker'
-import { AWARDS, AWARD_STATS, LEVEL_LABEL } from '@/lib/awards'
+import { AWARDS, AWARD_STATS, LEVEL_LABEL, SKILL_2026 } from '@/lib/awards'
+import AwardPhotoGrid from '@/components/AwardPhotoGrid'
 import { getPageContent, getSiteData } from '@/lib/data'
 import type { AwardItem, Media } from '@/lib/types'
 
@@ -199,6 +200,12 @@ export default async function AwardsPage() {
                 </ol>
                 <p className="mute aw-note">{pc.awTechNote || D.techNote}</p>
               </div>
+            </div>
+            {/* 22 พ.ย. 2569 รูปจากงาน BYD Skill Contest 2026 */}
+            <div className="aw-latest" id="skill-2026">
+              <h3>ล่าสุด | {SKILL_2026.title}</h3>
+              <p>{SKILL_2026.lead}</p>
+              <AwardPhotoGrid photos={[SKILL_2026.team, SKILL_2026.trophies, SKILL_2026.medals, SKILL_2026.trophies2]} cols={4} />
             </div>
           </section>
         ) : null}

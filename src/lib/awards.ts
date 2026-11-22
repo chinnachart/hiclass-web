@@ -107,3 +107,18 @@ export const AWARD_STATS = {
 export const AWARD_NAMES = AWARDS.map((a) => `${a.title} ${a.year}${a.count ? ` (${a.count} awards)` : ''}`)
 
 export const AWARD_YEARS = [...new Set(AWARDS.map((a) => a.year))].sort((a, b) => b - a)
+
+/**
+ * รูปจากงาน BYD Skill Contest 2026 (22 พ.ย. 2569 เจ้าของส่งรูปมา) — ใช้ทั้งหน้า /awards และ /service
+ * ไฟล์อยู่ใน public/awards/ ครอป 4:3 ย่อแล้ว ลบ EXIF แล้ว
+ * ข้อความอ้างเฉพาะสิ่งที่เห็นในรูป: โล่ The Winner | Tech Star 2 โล่ และเหรียญรางวัล 5 เหรียญ
+ */
+export type AwardPhoto = { src: string; alt: string; caption: string }
+export const SKILL_2026 = {
+  title: 'BYD Skill Contest 2026',
+  lead: 'ทีมศูนย์บริการ Hi-Class รับโล่ The Winner สาขา Tech Star 2 โล่ และเหรียญรางวัล 5 เหรียญ จากเวทีแข่งขันทักษะของ BYD ประจำปี 2026',
+  team: { src: '/awards/skill-2026-team.webp', alt: 'ทีมศูนย์บริการ BYD Hi-Class ถือโล่และสวมเหรียญรางวัลในงาน BYD Skill Contest 2026', caption: 'ทีม Hi-Class ในงาน BYD Skill Contest 2026' },
+  trophies: { src: '/awards/skill-2026-trophies.webp', alt: 'โล่รางวัล The Winner สาขา Tech Star จากงาน BYD Skill Contest 2026 จำนวน 2 โล่', caption: 'โล่ The Winner | Tech Star' },
+  medals: { src: '/awards/skill-2026-medals.webp', alt: 'เหรียญรางวัล BYD Skill Contest 2026 จำนวน 5 เหรียญ', caption: 'เหรียญรางวัล 5 เหรียญ' },
+  trophies2: { src: '/awards/skill-2026-trophies-2.webp', alt: 'โล่และเหรียญรางวัล BYD Skill Contest 2026 ของทีม Hi-Class วางบนโต๊ะในงาน', caption: 'โล่และเหรียญรางวัลของทีม' },
+} as const
