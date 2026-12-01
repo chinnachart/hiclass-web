@@ -50,7 +50,7 @@ const GOLD = '#f5c542'
 const STORE = 'hc_gencard_v1'
 const TOKEN = 'hc_gencard_token'
 
-type Form = { name: string; nickname: string; position: string; phone: string; lineId: string; fb: string; branch: string; tagline: string; customTag: string; award: boolean; expo?: boolean }
+type Form = { name: string; nickname: string; position: string; phone: string; lineId: string; fb: string; branch: string; tagline: string; customTag: string; award: boolean; expo?: boolean; expoX?: number; expoY?: number; expoS?: number }
 const EMPTY: Form = { name: '', nickname: '', position: 'Sales Consultant', phone: '', lineId: '', fb: '', branch: 'รัชดา', tagline: TAGLINES[0], customTag: '', award: true }
 
 /** ป้าย Motor Expo 2026 มุมบนซ้ายของรูป: แสดงถึงสิ้นวันที่ 13 ธ.ค. 2026 (เวลาไทย) แล้วหายเองทุกใบ */
@@ -393,23 +393,34 @@ export default function CardGenerator() {
     ctx.globalAlpha = 1
     // มุมซ้ายบน — ช่วงที่มีป้าย Motor Expo ไม่วาดสามเหลี่ยมแดง (ตัวหนังสือดำของโลโก้จะจมบนพื้นแดงเข้ม)
     const showExpo = !!assets.expo && expoOn() && f.expo !== false
-    if (!showExpo) {
+    // ป้ายถูกเลื่อนออกจากมุมแล้ว → สามเหลี่ยมแดงกลับมา
+    const expoAtCorner = showExpo && 16 + (Number(f.expoX) || 0) * 380 < 150 && 12 + (Number(f.expoY) || 0) * 550 < 150
+    if (!expoAtCorner) {
       ctx.fillStyle = RED_DARK
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(150, 0); ctx.lineTo(0, 150); ctx.closePath(); ctx.fill()
     }
 
     // ป้าย Motor Expo 2026 (ชั่วคราว) — โลโก้พื้นใส ชิดมุมบนซ้าย ไม่มีกรอบ | เรืองขาวบางๆ รอบตัวโลโก้ให้อ่านออกบนรูปสีเข้ม
     if (showExpo && assets.expo) {
-      const ew = 250
+      // ★ ปรับตำแหน่ง/ขนาดได้: expoX, expoY = 0 ถึง 1 (0 = ชิดมุมบนซ้าย) | expoS = ขนาด 0.6 ถึง 1.5 เท่า | อยู่ในกรอบรูปเสมอ ไม่ทับแถบแดงและแถบล่าง
+      const sc = Math.min(1.5, Math.max(0.6, Number(f.expoS) || 1))
+      const ew = Math.round(250 * sc)
       const eh = Math.round(ew * assets.expo.height / assets.expo.width)
-      const ex = 16
-      const ey = 12
+      const py = Math.min(1, Math.max(0, Number(f.expoY) || 0))
+      const px = Math.min(1, Math.max(0, Number(f.expoX) || 0))
+      const floorY = f.award !== false ? 590 : 770   // มีป้ายรางวัลอยู่ = ห้ามเลื่อนลงไปทับ
+      const ey = 12 + py * Math.max(0, floorY - 12 - eh - 12)
+      const maxX = Math.max(16, 700 - 140 * (ey + eh) / H - ew - 22)
+      const ex = 16 + px * (maxX - 16)
       ctx.save()
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(700, 0); ctx.lineTo(560, H); ctx.lineTo(0, H); ctx.closePath(); ctx.clip()
       ctx.shadowColor = 'rgba(255,255,255,0.95)'
       ctx.shadowBlur = 16
       for (let i = 0; i < 4; i++) ctx.drawImage(assets.expo, ex, ey, ew, eh)
-      ctx.restore()
+      ctx.shadowBlur = 0
+      ctx.shadowColor = 'transparent'
       ctx.drawImage(assets.expo, ex, ey, ew, eh)
+      ctx.restore()
     }
 
     // แถบล่างซ้าย
@@ -602,7 +613,7 @@ export default function CardGenerator() {
     setProfile(null)
   }
 
-  const set = (k: Exclude<keyof Form, 'award' | 'expo'>, v: string) => setF((x) => ({ ...x, [k]: v }))
+  const set = (k: Exclude<keyof Form, 'award' | 'expo' | 'expoX' | 'expoY' | 'expoS'>, v: string) => setF((x) => ({ ...x, [k]: v }))
 
   if (checking) return <p className="mute" style={{ textAlign: 'center', padding: 40 }}>กำลังตรวจสอบบัญชี…</p>
 
@@ -737,8 +748,19 @@ export default function CardGenerator() {
                 <span style={{ fontSize: 13, fontWeight: 600 }}>ป้าย Motor Expo 2026 (ถึง 13 ธ.ค.)</span>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 10, height: 44, fontSize: 15 }}>
                   <input type="checkbox" checked={f.expo !== false} onChange={(e) => setF((x) => ({ ...x, expo: e.target.checked }))} style={{ width: 20, height: 20 }} />
-                  แสดงโลโก้ Motor Expo 2026 มุมบนซ้ายของรูป
+                  แสดงโลโก้ Motor Expo 2026 บนรูป
                 </label>
+                {f.expo !== false && (
+                  <div style={{ display: 'grid', gap: 8, marginTop: 4 }}>
+                    {([['expoX', 'ซ้าย | ขวา', 0, 1, 0], ['expoY', 'บน | ล่าง', 0, 1, 0], ['expoS', 'ขนาด', 0.6, 1.5, 1]] as const).map(([k, label, min, max, def]) => (
+                      <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
+                        <span style={{ width: 76, flex: 'none' }}>{label}</span>
+                        <input type="range" min={min} max={max} step={0.01} value={typeof f[k] === 'number' ? f[k] : def} onChange={(e) => setF((x) => ({ ...x, [k]: Number(e.target.value) }))} style={{ flex: 1 }} aria-label={`ป้าย Motor Expo ${label}`} />
+                      </label>
+                    ))}
+                    <button type="button" onClick={() => setF((x) => ({ ...x, expoX: 0, expoY: 0, expoS: 1 }))} style={{ justifySelf: 'start', fontSize: 13, textDecoration: 'underline', background: 'none', border: 0, padding: 0, cursor: 'pointer' }}>กลับตำแหน่งเดิม (มุมบนซ้าย)</button>
+                  </div>
+                )}
               </div>
             )}
           </div>
