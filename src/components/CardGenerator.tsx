@@ -50,8 +50,12 @@ const GOLD = '#f5c542'
 const STORE = 'hc_gencard_v1'
 const TOKEN = 'hc_gencard_token'
 
-type Form = { name: string; nickname: string; position: string; phone: string; lineId: string; fb: string; branch: string; tagline: string; customTag: string; award: boolean }
+type Form = { name: string; nickname: string; position: string; phone: string; lineId: string; fb: string; branch: string; tagline: string; customTag: string; award: boolean; expo?: boolean }
 const EMPTY: Form = { name: '', nickname: '', position: 'Sales Consultant', phone: '', lineId: '', fb: '', branch: 'รัชดา', tagline: TAGLINES[0], customTag: '', award: true }
+
+/** ป้าย Motor Expo 2026 มุมบนซ้ายของรูป: แสดงถึงสิ้นวันที่ 13 ธ.ค. 2026 (เวลาไทย) แล้วหายเองทุกใบ */
+const EXPO_UNTIL = Date.parse('2026-12-14T00:00:00+07:00')
+const expoOn = () => Date.now() < EXPO_UNTIL
 
 const fmtPhone = (s: string) => {
   const d = s.replace(/\D/g, '')
@@ -223,7 +227,7 @@ export default function CardGenerator() {
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null)
   const [zoom, setZoom] = useState(1)
   const [off, setOff] = useState({ x: 0, y: 0 })
-  const [assets, setAssets] = useState<{ hc: HTMLImageElement } | null>(null)
+  const [assets, setAssets] = useState<{ hc: HTMLImageElement; expo?: HTMLImageElement } | null>(null)
   const [fontsReady, setFontsReady] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -275,7 +279,10 @@ export default function CardGenerator() {
   // ---- โหลดโลโก้ + ฟอนต์ ครั้งเดียว ----
   useEffect(() => {
     if (!profile) return
-    loadImg('/brand/hiclass-logo.png').then((hc) => setAssets({ hc })).catch(() => {})
+    loadImg('/brand/hiclass-logo.png').then((hc) => {
+      setAssets({ hc })
+      if (expoOn()) loadImg('/brand/motor-expo-2026.png').then((expo) => setAssets({ hc, expo })).catch(() => {})
+    }).catch(() => {})
     const fonts = ['600 80px Kanit', '500 40px Kanit', '400 40px "Noto Sans Thai"', '700 40px "Noto Sans Thai"']
     Promise.all(fonts.map((x) => document.fonts.load(x, 'กขค ABC 123'))).finally(() => setFontsReady(true))
   }, [profile])
@@ -387,6 +394,25 @@ export default function CardGenerator() {
     // มุมซ้ายบน
     ctx.fillStyle = RED_DARK
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(150, 0); ctx.lineTo(0, 150); ctx.closePath(); ctx.fill()
+
+    // ป้าย Motor Expo 2026 (ชั่วคราว) — การ์ดขาวมุมมน วางโลโก้เต็มไม่ดัดแปลง
+    if (assets.expo && expoOn() && f.expo !== false) {
+      const ew = 236
+      const eh = Math.round(ew * assets.expo.height / assets.expo.width)
+      const pad = 14
+      const ex = 34
+      const ey = 34
+      ctx.save()
+      ctx.shadowColor = 'rgba(0,0,0,0.28)'
+      ctx.shadowBlur = 18
+      ctx.shadowOffsetY = 4
+      ctx.fillStyle = '#fff'
+      ctx.beginPath()
+      ctx.roundRect(ex, ey, ew + pad * 2, eh + pad * 2, 18)
+      ctx.fill()
+      ctx.restore()
+      ctx.drawImage(assets.expo, ex + pad, ey + pad, ew, eh)
+    }
 
     // แถบล่างซ้าย
     const bb = ctx.createLinearGradient(0, 770, 640, H)
@@ -578,7 +604,7 @@ export default function CardGenerator() {
     setProfile(null)
   }
 
-  const set = (k: Exclude<keyof Form, 'award'>, v: string) => setF((x) => ({ ...x, [k]: v }))
+  const set = (k: Exclude<keyof Form, 'award' | 'expo'>, v: string) => setF((x) => ({ ...x, [k]: v }))
 
   if (checking) return <p className="mute" style={{ textAlign: 'center', padding: 40 }}>กำลังตรวจสอบบัญชี…</p>
 
@@ -708,6 +734,15 @@ export default function CardGenerator() {
                 ดีลเลอร์ยอดเยี่ยม Kunlun Award 2025 | ยอดขาย 10,000+
               </label>
             </div>
+            {expoOn() && (
+              <div className="field">
+                <span style={{ fontSize: 13, fontWeight: 600 }}>ป้าย Motor Expo 2026 (ถึง 13 ธ.ค.)</span>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 10, height: 44, fontSize: 15 }}>
+                  <input type="checkbox" checked={f.expo !== false} onChange={(e) => setF((x) => ({ ...x, expo: e.target.checked }))} style={{ width: 20, height: 20 }} />
+                  แสดงโลโก้ Motor Expo 2026 มุมบนซ้ายของรูป
+                </label>
+              </div>
+            )}
           </div>
           <div className="field">
             <label htmlFor="gc-tag">ข้อความเด่น</label>
