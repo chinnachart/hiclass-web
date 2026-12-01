@@ -391,27 +391,25 @@ export default function CardGenerator() {
     ctx.globalAlpha = 0.35
     ctx.beginPath(); ctx.moveTo(762, 0); ctx.lineTo(772, 0); ctx.lineTo(632, H); ctx.lineTo(622, H); ctx.closePath(); ctx.fill()
     ctx.globalAlpha = 1
-    // มุมซ้ายบน
-    ctx.fillStyle = RED_DARK
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(150, 0); ctx.lineTo(0, 150); ctx.closePath(); ctx.fill()
+    // มุมซ้ายบน — ช่วงที่มีป้าย Motor Expo ไม่วาดสามเหลี่ยมแดง (ตัวหนังสือดำของโลโก้จะจมบนพื้นแดงเข้ม)
+    const showExpo = !!assets.expo && expoOn() && f.expo !== false
+    if (!showExpo) {
+      ctx.fillStyle = RED_DARK
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(150, 0); ctx.lineTo(0, 150); ctx.closePath(); ctx.fill()
+    }
 
-    // ป้าย Motor Expo 2026 (ชั่วคราว) — การ์ดขาวมุมมน วางโลโก้เต็มไม่ดัดแปลง
-    if (assets.expo && expoOn() && f.expo !== false) {
-      const ew = 236
+    // ป้าย Motor Expo 2026 (ชั่วคราว) — โลโก้พื้นใส ชิดมุมบนซ้าย ไม่มีกรอบ | เรืองขาวบางๆ รอบตัวโลโก้ให้อ่านออกบนรูปสีเข้ม
+    if (showExpo && assets.expo) {
+      const ew = 250
       const eh = Math.round(ew * assets.expo.height / assets.expo.width)
-      const pad = 14
-      const ex = 34
-      const ey = 34
+      const ex = 16
+      const ey = 12
       ctx.save()
-      ctx.shadowColor = 'rgba(0,0,0,0.28)'
-      ctx.shadowBlur = 18
-      ctx.shadowOffsetY = 4
-      ctx.fillStyle = '#fff'
-      ctx.beginPath()
-      ctx.roundRect(ex, ey, ew + pad * 2, eh + pad * 2, 18)
-      ctx.fill()
+      ctx.shadowColor = 'rgba(255,255,255,0.95)'
+      ctx.shadowBlur = 16
+      for (let i = 0; i < 4; i++) ctx.drawImage(assets.expo, ex, ey, ew, eh)
       ctx.restore()
-      ctx.drawImage(assets.expo, ex + pad, ey + pad, ew, eh)
+      ctx.drawImage(assets.expo, ex, ey, ew, eh)
     }
 
     // แถบล่างซ้าย
