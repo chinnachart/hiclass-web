@@ -52,3 +52,4 @@
 - 2026-11-22 | หน้า /awards และ /service: เพิ่มรูปรางวัลจากงาน BYD Skill Contest 2026 (ทีม โล่ The Winner Tech Star เหรียญรางวัล) | รูปอยู่ที่ public/awards/skill-2026-* ข้อมูลที่ SKILL_2026 ใน src/lib/awards.ts | tsc + next build ผ่าน
 - 1 ธ.ค. 2026 | นามบัตรออนไลน์: ป้าย Motor Expo 2026 พื้นใสบนรูป แสดงถึง 13 ธ.ค. แล้วหายเอง เซลส์ปิดเองได้ และปรับตำแหน่งกับขนาดได้
 - 3 ธ.ค. 2026 | หน้า /awards: เพิ่มรูปรับรางวัล 2025 KUNLUN Award บนเวที ในหัวข้อปี 2025 (ไฟล์ public/awards/kunlun-2025-ceremony.webp แก้ได้จากหลังบ้านช่องรูปรายปี)
+- 3 ธ.ค. 2026 | หน้า /awards: เพิ่มรูปรับรางวัล 2025 NPS Award After-Sales Service Quality ในหัวข้อปี 2025 ต่อจากรูป KUNLUN (รองรับหลายรูปต่อปีผ่าน yearExtra)

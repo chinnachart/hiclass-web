@@ -46,6 +46,10 @@ const D = {
     2025: { src: '/awards/kunlun-2025-ceremony.webp', alt: 'ผู้บริหาร Hi-Class Group รับรางวัล 2025 KUNLUN Award บนเวที BYD', w: 1076, h: 761 },
     2024: { src: '/awards/apac-2024.webp', alt: 'โล่รางวัล BYD Asia Pacific Dealer Conference 2025 ทั้ง 3 รางวัล', w: 1000, h: 933 },
   } as Record<number, { src: string; alt: string; w: number; h: number } | undefined>,
+  /** รูปเพิ่มของปีนั้น แสดงต่อจากรูปหลัก */
+  yearExtra: {
+    2025: [{ src: '/awards/nps-2025-ceremony.webp', alt: 'ผู้บริหาร Hi-Class Group รับรางวัล 2025 NPS Award After-Sales Service Quality บนเวที BYD', w: 1244, h: 882 }],
+  } as Record<number, { src: string; alt: string; w: number; h: number }[] | undefined>,
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -158,9 +162,13 @@ export default async function AwardsPage() {
                   ))}
                 </ol>
                 {img ? (
-                  <figure className="card aw-figure">
-                    <Image src={img.src} alt={img.alt} width={img.w} height={img.h} sizes="(max-width: 900px) 100vw, 420px" />
-                  </figure>
+                  <div className="aw-figs">
+                    {[img, ...(D.yearExtra[year] || [])].map((ph) => (
+                      <figure className="card aw-figure" key={ph.src}>
+                        <Image src={ph.src} alt={ph.alt} width={ph.w} height={ph.h} sizes="(max-width: 900px) 100vw, 420px" />
+                      </figure>
+                    ))}
+                  </div>
                 ) : null}
               </div>
             </section>
