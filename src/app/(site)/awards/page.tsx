@@ -43,6 +43,7 @@ const D = {
     'Hi-Class Group ผู้จำหน่าย BYD ที่ได้รับรางวัล KUNLUN, HUASHAN และ NPS Award จาก BYD Dealer of the Year 2025 พร้อมรางวัลระดับเอเชียแปซิฟิกและ 12 รางวัลทีมช่างเทคนิค ส่งมอบแล้วกว่า 10,000 คัน',
   /** รูปประกอบรายปีตั้งต้น — ไฟล์ที่วางไว้ใน /public ตั้งแต่ต้น */
   yearImages: {
+    2025: { src: '/awards/kunlun-2025-ceremony.webp', alt: 'ผู้บริหาร Hi-Class Group รับรางวัล 2025 KUNLUN Award บนเวที BYD', w: 1076, h: 761 },
     2024: { src: '/awards/apac-2024.webp', alt: 'โล่รางวัล BYD Asia Pacific Dealer Conference 2025 ทั้ง 3 รางวัล', w: 1000, h: 933 },
   } as Record<number, { src: string; alt: string; w: number; h: number } | undefined>,
 }
