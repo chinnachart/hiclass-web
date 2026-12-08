@@ -68,7 +68,7 @@ export const DEFAULT_HERO_SLIDES: HeroSlide[] = [
     kicker: 'Flash Deal | เฉพาะเดือนนี้',
     title: 'ราคานี้...\nให้ภาพเล่าแทนไม่ได้',
     sub: 'เป็นดีลที่ลงเป็นตัวเลขหน้าเว็บไม่ได้ เพราะขึ้นกับรุ่น สี และรอบส่งมอบ\nแคปหน้านี้ทักแชทมา เดี๋ยวทีมขายคิดให้เป็นคันๆ',
-    cta: { label: 'แคปหน้านี้ ทักแชทรับดีล', href: LINE_TOKEN, kind: 'red' },
+    cta: { label: 'แคปหน้านี้ ทักแชทรับโปรลับ', href: LINE_TOKEN, kind: 'red' },
     cta2: { label: 'ดูโปรโมชันเดือนนี้', href: '/promotion' },
     chips: ['ฟรีประกันภัยชั้น 1', 'มีรถพร้อมส่งมอบ'],
     accent: 'red',
