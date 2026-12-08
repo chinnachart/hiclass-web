@@ -150,12 +150,12 @@ export default function ModelCarousel({ models, lineUrl, branches = [] }: { mode
               <Link className={`${s.btn} ${s.btnRed}`} href={`/test-drive?model=${encodeURIComponent(m.name)}`}>ทดลองขับ</Link>
               {!lineUrl && branches.some((b) => b.lineUrl) ? (
                 // ไม่มี LINE กลาง → ให้เลือก LINE สาขา (เดิมพาไปหน้าติดต่อเรา)
-                <CallPicker branches={branches} kind="line" noIcon label="ทักแชทรับดีล" className={`${s.btn} ${s.btnLine}`} />
+                <CallPicker branches={branches} kind="line" noIcon label="ทักแชทรับโปรลับ" className={`${s.btn} ${s.btnLine}`} />
               ) : (
-                <a className={`${s.btn} ${s.btnLine}`} href={line} target={lineUrl ? '_blank' : undefined} rel="noopener">ทักแชทรับดีล</a>
+                <a className={`${s.btn} ${s.btnLine}`} href={line} target={lineUrl ? '_blank' : undefined} rel="noopener">ทักแชทรับโปรลับ</a>
               )}
             </div>
-            <div className={s.deal}>มีดีลพิเศษเฉพาะรายคัน ถามในแชทได้</div>
+            <div className={s.deal}>มีโปรลับเฉพาะรายคัน ถามในแชทได้</div>
           </article>
         ))}
       </div>
