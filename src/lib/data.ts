@@ -1,13 +1,15 @@
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { bkkTodayBounds } from './bkkDay'
 import type { Branch, CarModel, Media, NewsItem, PageContent, Promotion, Review, SiteSettings } from './types'
 
 export const SITE_CACHE_TAG = 'site-content'
 
 async function loadSiteData() {
   const payload = await getPayload({ config })
-  const now = new Date().toISOString()
+  // โปรนับตามวันเวลาไทย: เริ่ม 00:00 น. ของวันเริ่ม ถึง 23:59 น. ของวันสิ้นสุด (ดู bkkDay.ts)
+  const { dayStartIso, dayEndIso } = bkkTodayBounds()
 
   const [models, branches, promotions, news, settings] = await Promise.all([
     payload.find({
@@ -29,8 +31,8 @@ async function loadSiteData() {
       collection: 'promotions',
       where: {
         and: [
-          { or: [{ startDate: { less_than_equal: now } }, { startDate: { exists: false } }] },
-          { or: [{ endDate: { greater_than_equal: now } }, { endDate: { exists: false } }] },
+          { or: [{ startDate: { less_than_equal: dayEndIso } }, { startDate: { exists: false } }] },
+          { or: [{ endDate: { greater_than_equal: dayStartIso } }, { endDate: { exists: false } }] },
         ],
       },
       sort: 'sortOrder',

@@ -3,6 +3,7 @@ import { Gutter } from '@payloadcms/ui'
 import Link from 'next/link'
 import { AdminIcon as Ic } from './AdminIcons'
 import { IMG_TABLE } from '../../lib/imageSpecs'
+import { bkkTodayBounds, isPromoLiveToday } from '../../lib/bkkDay'
 
 /**
  * หน้าแรกหลังบ้านสำหรับทีมการตลาด — "วันนี้อยากทำอะไร"
@@ -14,7 +15,6 @@ export async function Dashboard(props: AdminViewServerProps) {
   const user = req.user
   const now = new Date()
   const in7 = new Date(now.getTime() + 7 * 864e5).toISOString()
-  const nowIso = now.toISOString()
 
   const [models, promos, mediaCount] = await Promise.all([
     payload.find({ collection: 'car-models', limit: 50, depth: 0, sort: 'sortOrder' }),
@@ -25,9 +25,9 @@ export async function Dashboard(props: AdminViewServerProps) {
   const noImage = models.docs.filter((m) => !m.heroImage)
   const promoNoImage = promos.docs.filter((p) => !p.image)
   const unpublished = models.docs.filter((m) => !m.published)
-  const live = promos.docs.filter((p) => (!p.startDate || p.startDate <= nowIso) && (!p.endDate || p.endDate >= nowIso))
+  const live = promos.docs.filter((p) => isPromoLiveToday(p))
   const expiringSoon = live.filter((p) => p.endDate && p.endDate <= in7)
-  const expired = promos.docs.filter((p) => p.endDate && p.endDate < nowIso)
+  const expired = promos.docs.filter((p) => p.endDate && p.endDate < bkkTodayBounds().dayStartIso)
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || '/'
   const th = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) : '')
 
