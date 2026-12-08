@@ -7,6 +7,7 @@ import { BranchRow, NewsCard, PromoGrid } from '@/components/Cards'
 import Jsonld, { dealerLd, organizationLd, webSiteLd } from '@/components/Jsonld'
 import { AwardsStrip } from '@/components/Awards'
 import HomePopup from '@/components/HomePopup'
+import { isPromoLiveToday } from '@/lib/bkkDay'
 import ModelCarousel from '@/components/ModelCarousel'
 import ShowroomSlider from '@/components/ShowroomSlider'
 import { mediaOf } from '@/components/CarImage'
@@ -53,12 +54,11 @@ export default async function HomePage() {
 
   // ป๊อปอัพแคมเปญ — เด้งเฉพาะเมื่อเปิดสวิตช์ + มีรูป + อยู่ในช่วงวันที่ตั้งไว้ (แก้ทั้งหมดที่หลังบ้าน แท็บ "ป๊อปอัพหน้าแรก")
   const popImg = settings.popupEnabled ? mediaOf(settings.popupImage) : null
-  const nowMs = Date.now()
+  // นับวันตามเวลาไทยแบบเดียวกับโปรโมชั่น: เริ่ม 00:00 น. ของวันเริ่ม ถึง 23:59 น. ของวันสิ้นสุด (ดู lib/bkkDay.ts)
+  // เดิมเทียบเวลาตรงๆ ช่องวันที่เก็บเป็นเที่ยงวัน UTC ป๊อปอัพจึงเริ่มเด้ง 19:00 น. และเด้งเลยไปถึง 19:00 น. ของวันถัดไป
   const popOn =
     !!popImg?.url &&
-    (!settings.popupStart || new Date(settings.popupStart).getTime() <= nowMs) &&
-    // สิ้นสุด = หมดวันนั้น (บวก 1 วัน) ตั้ง 13 ก.ย. แล้วยังเด้งทั้งวันที่ 13
-    (!settings.popupEnd || new Date(settings.popupEnd).getTime() + 86400000 > nowMs)
+    isPromoLiveToday({ startDate: settings.popupStart, endDate: settings.popupEnd })
 
   return (
     <>
