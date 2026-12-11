@@ -101,6 +101,7 @@ export default function HeroSlider({
   return (
     <section
       className="hs"
+      data-track-section="สไลด์หน้าแรก"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}

@@ -47,7 +47,7 @@ export default function MobileMenu({
   const drawer = (
     <>
       <div className="drawer-bg" onClick={() => setOpen(false)} />
-      <div className="drawer" role="dialog" aria-modal="true" aria-label="เมนู">
+      <div className="drawer" data-track-section="เมนูมือถือ" role="dialog" aria-modal="true" aria-label="เมนู">
         <div className="drawer-head">
           <span className="display" style={{ fontSize: 17 }}>เมนู</span>
           <button className="icon-btn" type="button" aria-label="ปิดเมนู" onClick={() => setOpen(false)}>

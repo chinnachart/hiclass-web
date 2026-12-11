@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import Icon from './Icons'
 import type { Branch, CarModel, SiteSettings } from '@/lib/types'
+import { track } from '@/lib/track'
 
 type Props = { models: CarModel[]; branches: Branch[]; settings: SiteSettings }
 
@@ -112,6 +113,7 @@ export default function TradeInForm({ models, branches, settings }: Props) {
       })
       const j = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(j?.message || 'ส่งไม่สำเร็จ')
+      if (!j?.q) track('trade_in', settings, { model: interested ? String(interested) : undefined, branch: String(fd.get('branch') || '') })
       setMessage(j?.message || 'ขอบคุณสำหรับข้อมูล ทีมงานจะประเมินราคาเบื้องต้นและติดต่อกลับภายใน 24 ชั่วโมง')
       setState('done')
     } catch (err) {

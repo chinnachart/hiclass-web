@@ -74,7 +74,7 @@ export default function HomePopup({ src, href, alt, width, height, imageId }: Pr
   return createPortal(
     <>
       <div className="pop-bg" onClick={close} />
-      <div className="pop" role="dialog" aria-modal="true" aria-label={alt}>
+      <div className="pop" data-track-section="ป๊อปอัปหน้าแรก" role="dialog" aria-modal="true" aria-label={alt}>
         <button type="button" className="pop-x" onClick={close} aria-label="ปิด">
           <Icon name="x" size={20} />
         </button>

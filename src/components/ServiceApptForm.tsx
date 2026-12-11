@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import Icon from './Icons'
 import type { Branch, CarModel, SiteSettings } from '@/lib/types'
+import { track } from '@/lib/track'
 import { CALLBACK_NOTE, CONFIRM_NOTE, SERVICE_TYPES, TIME_SLOTS } from '@/lib/serviceAppt'
 
 type Props = {
@@ -70,6 +71,7 @@ export default function ServiceApptForm({ models, branches, settings, defaultBra
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data?.message || 'ส่งไม่สำเร็จ')
+      if (!data?.q) track('service_appt', settings, { model, branch: branchCode, service: v('serviceType') })
       setSummary({
         ref: String(data.ref || ''),
         at: new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }),

@@ -10,7 +10,7 @@
 
 import type { SiteSettings } from './types'
 
-export type TrackEvent = 'test_drive' | 'register' | 'phone_click' | 'line_click'
+export type TrackEvent = 'test_drive' | 'register' | 'phone_click' | 'line_click' | 'trade_in' | 'service_appt'
 
 const ATTR_KEY = 'hc-attr'
 const ATTR_TTL_MS = 90 * 24 * 60 * 60 * 1000
@@ -21,6 +21,9 @@ const GA_EVENT: Record<TrackEvent, string> = {
   register: 'generate_lead',
   phone_click: 'phone_click',
   line_click: 'line_click',
+  // 11 ธ.ค. 2026 ฟอร์มเทิร์นรถ/นัดศูนย์บริการ แยกชื่อ ไม่ปนกับ generate_lead (ลีดขายรถ)
+  trade_in: 'trade_in_submit',
+  service_appt: 'service_appt_submit',
 }
 
 type Gtag = (...args: unknown[]) => void
@@ -32,7 +35,8 @@ declare global {
 }
 
 export function adsLabel(ev: TrackEvent, s: Pick<SiteSettings, 'adsLabelTestDrive' | 'adsLabelRegister' | 'adsLabelPhone' | 'adsLabelLine'>) {
-  const v = ev === 'test_drive' ? s.adsLabelTestDrive : ev === 'register' ? s.adsLabelRegister : ev === 'phone_click' ? s.adsLabelPhone : s.adsLabelLine
+  const v =
+    ev === 'test_drive' ? s.adsLabelTestDrive : ev === 'register' ? s.adsLabelRegister : ev === 'phone_click' ? s.adsLabelPhone : ev === 'line_click' ? s.adsLabelLine : ''
   return (v || '').trim()
 }
 
@@ -143,4 +147,80 @@ function hostOf(u: string) {
   } catch {
     return ''
   }
+}
+
+/**
+ * วัดการกดปุ่มและลิงก์ทุกตัวในเว็บ (11 ธ.ค. 2026) — event cta_click ใน GA4
+ * เดิม GA4 เก็บเองแค่ลิงก์ออกนอกเว็บ ปุ่มที่พาไปหน้าอื่นในเว็บ (นัดทดลองขับ เมนู สไลด์ การ์ดโปร) ไม่รู้เลยว่าใครกด
+ * ใช้ตัวดักกลางตัวเดียว ปุ่มใหม่ในอนาคตถูกวัดเองโดยไม่ต้องติดโค้ดทีละปุ่ม
+ * - ชื่อปุ่ม: data-track > aria-label > ข้อความบนปุ่ม > alt ของรูป (ตัดที่ 80 ตัว ไม่เก็บค่าที่ผู้ใช้พิมพ์)
+ * - ส่วนของหน้า: data-track-section > header/footer > หัวข้อ h2 ของ section ที่ปุ่มอยู่
+ * - ปิดได้รายปุ่มด้วย data-track="off"
+ */
+export type CtaInfo = { cta_text: string; cta_type: string; cta_url: string; cta_section: string }
+
+const clip = (s: string | null | undefined, n = 80) => (s || '').replace(/\s+/g, ' ').trim().slice(0, n)
+
+export function ctaInfo(target: Element | null, origin: string): CtaInfo | null {
+  const el = target?.closest?.('a[href], button, [role="button"]') as HTMLElement | null
+  if (!el) return null
+  if (el.getAttribute('data-track') === 'off') return null
+  const img = el.querySelector('img') as HTMLImageElement | null
+  const text =
+    clip(el.getAttribute('data-track')) ||
+    clip(el.getAttribute('aria-label')) ||
+    clip(el.textContent) ||
+    clip(img?.getAttribute('alt')) ||
+    clip(el.getAttribute('title')) ||
+    '(ไม่มีชื่อ)'
+
+  let type = 'button'
+  let url = ''
+  const href = el.tagName === 'A' ? el.getAttribute('href') || '' : ''
+  if (href) {
+    if (href.startsWith('tel:')) {
+      type = 'phone'
+      url = 'tel'
+    } else if (href.startsWith('mailto:')) {
+      type = 'email'
+      url = 'mailto'
+    } else if (/^(https?:\/\/([a-z0-9-]+\.)*(line\.me|lin\.ee)(\/|$)|line:)/i.test(href)) {
+      type = 'line'
+      url = clip(href, 100)
+    } else {
+      try {
+        const u = new URL(href, origin)
+        const internal = u.origin === origin
+        type = internal ? 'internal' : 'external'
+        url = clip(internal ? u.pathname + u.search + u.hash : u.href, 100)
+      } catch {
+        url = clip(href, 100)
+      }
+    }
+  } else if ((el as HTMLButtonElement).type === 'submit') {
+    type = 'submit'
+  }
+
+  const marked = el.closest('[data-track-section]')?.getAttribute('data-track-section')
+  let section = clip(marked, 60)
+  if (!section) {
+    if (el.closest('header')) section = 'เมนูบน'
+    else if (el.closest('footer')) section = 'ส่วนท้าย'
+    else {
+      let box: Element | null = el.closest('section, aside, form')
+      while (box && !section) {
+        const h = box.querySelector('h1, h2, h3')
+        if (h) section = clip(h.textContent, 60)
+        else box = box.parentElement?.closest('section, aside, form') || null
+      }
+    }
+  }
+  return { cta_text: text, cta_type: type, cta_url: url, cta_section: section || '(ไม่ระบุ)' }
+}
+
+export function trackCta(info: CtaInfo) {
+  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return
+  try {
+    window.gtag('event', 'cta_click', { ...info })
+  } catch {}
 }

@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import Script from 'next/script'
 import { usePathname } from 'next/navigation'
-import { rememberAttribution, track } from '@/lib/track'
+import { ctaInfo, rememberAttribution, track, trackCta } from '@/lib/track'
 import { CONSENT_KEY, CONSENT_EVENT } from './CookieConsent'
 import type { SiteSettings } from '@/lib/types'
 
@@ -18,6 +18,7 @@ const DENIED = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalizatio
  *   (เดิม default=denied + ads_data_redaction ทำให้ Google Ads ไม่นับ conversion ของคนที่ไม่กดยอมรับเลย)
  * - จำ gclid / utm จาก URL ไว้แนบกับฟอร์ม
  * - ดักคลิกลิงก์ tel: และ LINE ทั้งเว็บ → event phone_click / line_click (+ conversion ถ้าตั้ง label ไว้)
+ * - ดักคลิกทุกปุ่มและลิงก์ → event cta_click (ชื่อปุ่ม ประเภท ปลายทาง ส่วนของหน้า) ดูอันดับปุ่มได้ใน GA4
  */
 export default function Tracking(settings: Props) {
   const gaId = (settings.gaMeasurementId || '').trim()
@@ -50,6 +51,8 @@ export default function Tracking(settings: Props) {
   useEffect(() => {
     if (!primary) return
     const onClick = (e: MouseEvent) => {
+      const info = ctaInfo(e.target as Element | null, window.location.origin)
+      if (info) trackCta(info)
       const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null
       if (!a) return
       const href = a.getAttribute('href') || ''
