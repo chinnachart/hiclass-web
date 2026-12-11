@@ -100,7 +100,7 @@ export default function ModelCarousel({ models, lineUrl, branches = [] }: { mode
   const line = lineUrl || '/contact'
 
   return (
-    <section className={s.hero}>
+    <section className={s.hero} data-track-section="การ์ดรถหน้าแรก">
       {/* 14 พ.ย. 2569: เนื้อหาอยู่ในกรอบกลางกว้างเท่าส่วนอื่นของหน้า (พื้นดำยังเต็มจอ) ให้ขอบซ้ายขวาตรงกันทั้งหน้า */}
       <div className={s.in}>
       {/* 14 พ.ย. 2569: บรรทัดนี้เป็น h1 ของหน้าแรก (มีคำว่า BYD สำหรับ Google) หน้าตาเหมือนเดิม ส่วนหัวข้อใหญ่ด้านล่างเป็น p */}
