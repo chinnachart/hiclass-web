@@ -1,5 +1,6 @@
 import { baht, fmtPhone, rangeLabel } from './format'
 import { parseMonth, monthKey } from './promoMonth'
+import { thLongDate, type FaqItem } from './promoFaq'
 import type { Branch, CarModel, Promotion } from './types'
 
 /**
@@ -11,22 +12,20 @@ import type { Branch, CarModel, Promotion } from './types'
 /** ข้อความจากหลังบ้าน: ยุบขึ้นบรรทัดใหม่ให้เหลือบรรทัดเดียว */
 const oneLine = (s?: string | null) => (s || '').replace(/\s+/g, ' ').trim()
 
-const thLongDate = (iso?: string | null) =>
-  iso
-    ? new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' })
-    : ''
-
 export function buildLlmsTxt({
   site,
   models,
   branches,
   promotions,
+  faq = [],
   now = new Date(),
 }: {
   site: string
   models: CarModel[]
   branches: Branch[]
   promotions: Promotion[]
+  /** คำถามที่พบบ่อยเรื่องราคาและโปรฯ ชุดเดียวกับหน้า /promotion */
+  faq?: FaqItem[]
   now?: Date
 }): string {
   const u = (path: string) => `${site}${path}`
@@ -76,6 +75,13 @@ export function buildLlmsTxt({
   }
   out.push(`- [โปรโมชั่น BYD เดือนนี้](${u('/promotion')}): ข้อเสนอที่ใช้ได้ตอนนี้ทุกสาขา พร้อมราคาเริ่มต้นทุกรุ่น`)
   if (monthLabel) out.push(`- [โปรโมชั่น BYD เดือน${monthLabel}](${u(`/promotion/${month}`)}): โปรโมชั่นและข่าวแคมเปญประจำเดือน`)
+
+  if (faq.length > 0) {
+    out.push('')
+    out.push('## คำถามที่พบบ่อยเรื่องราคาและโปรโมชั่น')
+    out.push('')
+    for (const f of faq) out.push(`- ${oneLine(f.question)}: ${oneLine(f.answer)}`)
+  }
 
   out.push('')
   out.push('## สาขา')

@@ -1,0 +1,102 @@
+import { baht, fmtPhone } from './format'
+import type { Branch, CarModel, Promotion } from './types'
+
+/**
+ * คำถามที่พบบ่อยของหน้า /promotion และไฟล์ /llms.txt (11 ธ.ค. 2026)
+ * คำตอบสร้างจากข้อมูลหลังบ้าน (ราคา โปรฯ สาขา) จึงเปลี่ยนตามเองเมื่อทีมการตลาดแก้ราคาหรือโปรฯ
+ * เขียนเป็นคำถามแบบที่คนพิมพ์ถาม Google, ChatGPT และ Gemini จริง และตอบด้วยตัวเลขในประโยคแรก
+ * เป็นฟังก์ชันล้วน (ไม่ต่อฐานข้อมูล) เพื่อให้เทสต์ด้วยข้อมูลจำลองได้
+ *
+ * ข้อควรระวัง: อย่าใช้คำถามซ้ำกับหน้า /price (Google ให้มี schema คำถามเดียวกันแค่หน้าเดียว)
+ */
+
+const oneLine = (s?: string | null) => (s || '').replace(/\s+/g, ' ').trim()
+
+/** วันที่แบบไทยเต็ม เช่น 13 ธันวาคม 2569 (เวลาไทย) */
+export const thLongDate = (iso?: string | null) =>
+  iso
+    ? new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' })
+    : ''
+
+/** วันสิ้นสุดที่ใกล้ที่สุดของโปรฯ ที่แสดงอยู่ (ใช้บอกว่าราคาและข้อเสนอตอนนี้ถึงวันไหน) */
+export function nearestPromoEnd(promotions: Promotion[]): string | null {
+  const ends = promotions.map((p) => p.endDate).filter((d): d is string => !!d).sort()
+  return ends[0] || null
+}
+
+export type FaqItem = { question: string; answer: string }
+
+export function buildPromoFaq({
+  models,
+  branches,
+  promotions,
+  monthLabel,
+  perMonth,
+  downPercent,
+  term,
+  mainPhone,
+}: {
+  models: CarModel[]
+  branches: Branch[]
+  promotions: Promotion[]
+  /** เช่น "ธันวาคม 2569" */
+  monthLabel: string
+  /** ค่างวดต่อเดือนของราคานั้น ตามดาวน์และงวดตั้งต้นของเว็บ */
+  perMonth: (price: number) => number
+  downPercent: number
+  term: number
+  mainPhone?: string | null
+}): FaqItem[] {
+  const priced = models.filter((m) => m.priceFrom > 0).sort((a, b) => a.priceFrom - b.priceFrom)
+  if (priced.length === 0) return []
+  const out: FaqItem[] = []
+  const when = monthLabel ? ` เดือน${monthLabel}` : ''
+  const end = thLongDate(nearestPromoEnd(promotions))
+  const cheapest = priced[0]
+  const second = priced[1]
+
+  out.push({
+    question: `ราคา BYD${when} แต่ละรุ่นเริ่มต้นเท่าไหร่`,
+    answer:
+      `ราคาเริ่มต้น BYD ที่ Hi-Class EV Car${when}: ` +
+      priced.map((m) => `BYD ${m.name} ${baht(m.priceFrom)} บาท`).join(', ') +
+      `${end ? ` ข้อเสนอปัจจุบันใช้ได้ถึงวันที่ ${end}` : ''} ราคายังไม่รวมค่าจดทะเบียนและประกันภัย และอาจเปลี่ยนตามแคมเปญ`,
+  })
+
+  out.push({
+    question: 'BYD รุ่นไหนราคาถูกที่สุดตอนนี้',
+    answer:
+      `BYD ${cheapest.name} ราคาเริ่มต้น ${baht(cheapest.priceFrom)} บาท ค่างวดประมาณ ${baht(perMonth(cheapest.priceFrom))} บาทต่อเดือน (ดาวน์ ${downPercent}% ผ่อน ${term} งวด)` +
+      (second ? ` รองลงมาคือ BYD ${second.name} ราคาเริ่มต้น ${baht(second.priceFrom)} บาท` : '') +
+      ' ดูค่างวดทุกรุ่นได้ที่หน้าตารางผ่อน',
+  })
+
+  const dated = promotions.filter((p) => p.endDate)
+  if (dated.length > 0) {
+    out.push({
+      question: 'โปรโมชั่น BYD ตอนนี้ใช้ได้ถึงวันไหน',
+      answer:
+        dated
+          .slice(0, 3)
+          .map((p) => `${oneLine(p.title)} ใช้ได้ถึงวันที่ ${thLongDate(p.endDate)}`)
+          .join(' | ') + ' เงื่อนไขและสิทธิพิเศษตามรุ่นรถเป็นไปตามที่บริษัทกำหนด สอบถามรายละเอียดได้ทุกสาขา',
+    })
+  }
+
+  if (branches.length > 0) {
+    out.push({
+      question: 'ซื้อรถ BYD ราคาโปรโมชั่นได้ที่สาขาไหนบ้าง',
+      answer:
+        `BYD Hi-Class EV Car เป็นผู้จำหน่ายรถยนต์ BYD อย่างเป็นทางการ มี ${branches.length} สาขา ได้แก่ ${branches.map((b) => b.name).join(', ')} ` +
+        `โปรโมชั่นใช้ได้ทุกสาขา${mainPhone ? ` โทรสอบถามได้ที่ ${fmtPhone(mainPhone)}` : ''}`,
+    })
+  }
+
+  out.push({
+    question: 'อยากได้ใบเสนอราคาและข้อเสนอของรุ่นที่สนใจ ต้องทำอย่างไร',
+    answer:
+      'กดนัดทดลองขับหรือลงทะเบียนรับข้อเสนอบนเว็บ เลือกรุ่นและสาขาที่สะดวก ทีมขายของสาขานั้นจะติดต่อกลับพร้อมใบเสนอราคา ค่างวด และเงื่อนไขแคมเปญล่าสุด ไม่มีค่าใช้จ่ายและไม่มีข้อผูกมัด',
+  })
+
+  return out
+}

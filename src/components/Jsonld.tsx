@@ -74,6 +74,19 @@ export const carLd = (m: {
   },
 })
 
+/** รายการรุ่นรถในหน้ารวม (เช่น /promotion) — ชี้ไปหน้ารุ่น ซึ่งมีข้อมูลสินค้าและราคาเต็มอยู่แล้ว */
+export const carListLd = (name: string, models: { name: string; slug: string }[]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name,
+  itemListElement: models.map((m, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: `BYD ${m.name}`,
+    url: `${SITE}/car-model/${m.slug}`,
+  })),
+})
+
 export const faqLd = (items: { question: string; answer: string }[]) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',

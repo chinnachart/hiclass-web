@@ -1,24 +1,57 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Icon from '@/components/Icons'
-import { PromoGrid } from '@/components/Cards'
+import { PromoGrid, Faq } from '@/components/Cards'
 import StartPriceTable from '@/components/StartPriceTable'
+import Jsonld, { faqLd, breadcrumbLd, carListLd } from '@/components/Jsonld'
 import { getSiteData } from '@/lib/data'
+import { baht } from '@/lib/format'
+import { financeTable } from '@/lib/finance'
+import { buildPromoFaq, nearestPromoEnd, thLongDate } from '@/lib/promoFaq'
 import { listMonths, parseMonth, monthKey } from '@/lib/promoMonth'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
-  title: 'โปรโมชั่น BYD เดือนนี้',
-  description: 'โปรโมชั่นรถยนต์ไฟฟ้า BYD ล่าสุดจาก Hi-Class EV Car ทั้ง 6 สาขาในกรุงเทพฯ ดอกเบี้ยพิเศษ ของแถม และข้อเสนอเทิร์นรถเก่า',
-  alternates: { canonical: '/promotion' },
+/**
+ * ชื่อหน้าและคำอธิบายใส่ราคาเริ่มต้นกับวันสิ้นสุดโปรฯ จากหลังบ้าน (11 ธ.ค. 2026)
+ * คนเห็นตัวเลขตั้งแต่ในผลค้นหา และ AI ได้คำตอบตั้งแต่บรรทัดแรกของหน้า
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const { promotions, models, branches } = await getSiteData()
+  const priced = models.filter((m) => m.priceFrom > 0).sort((a, b) => a.priceFrom - b.priceFrom)
+  const end = thLongDate(nearestPromoEnd(promotions))
+  const top = priced.slice(0, 3).map((m) => `${m.name} ${baht(m.priceFrom)} บาท`).join(', ')
+  return {
+    title: priced.length ? `โปรโมชั่น BYD เดือนนี้ ราคาเริ่มต้น ${baht(priced[0].priceFrom)} บาท` : 'โปรโมชั่น BYD เดือนนี้',
+    description:
+      `โปรโมชั่นรถยนต์ BYD ล่าสุดจาก Hi-Class EV Car ทั้ง ${branches.length} สาขาในกรุงเทพฯ` +
+      (top ? ` ราคาเริ่มต้น ${top}` : '') +
+      (end ? ` ถึงวันที่ ${end}` : '') +
+      ' พร้อมตารางราคาและค่างวดทุกรุ่น',
+    alternates: { canonical: '/promotion' },
+  }
 }
 
 export default async function PromotionPage() {
-  const { promotions, models, settings } = await getSiteData()
+  const { promotions, models, branches, settings } = await getSiteData()
   const monthLabel = parseMonth(monthKey())?.labelBE || ''
+  const ft = financeTable(settings)
+  const faq = buildPromoFaq({
+    models,
+    branches,
+    promotions,
+    monthLabel,
+    perMonth: (price) => ft.pay(price, ft.defaultDown, ft.defaultTerm).perMonth,
+    downPercent: ft.defaultDown,
+    term: ft.defaultTerm,
+    mainPhone: settings.mainPhone,
+  })
+  const priced = models.filter((m) => m.priceFrom > 0)
   return (
     <>
+      <Jsonld data={breadcrumbLd([{ name: 'โปรโมชั่น', path: '/promotion' }])} />
+      {priced.length > 0 ? <Jsonld data={carListLd(`ราคาเริ่มต้น BYD ทุกรุ่น ${monthLabel}`.trim(), priced)} /> : null}
+      {faq.length > 0 ? <Jsonld data={faqLd(faq)} /> : null}
       <section className="page-head">
         <div className="container">
           <p className="kicker">Promotion</p>
@@ -46,7 +79,19 @@ export default async function PromotionPage() {
           </p>
         </section>
         {/* ราคาเป็นตัวหนังสือคู่กับโปรฯ ในหน้าเดียว ให้ Google และ AI อ่านได้ (11 ธ.ค. 2026) */}
-        <StartPriceTable models={models} settings={settings} title={`ราคาเริ่มต้น BYD ทุกรุ่น ${monthLabel}`.trim()} />
+        <StartPriceTable
+          models={models}
+          settings={settings}
+          title={`ราคาเริ่มต้น BYD ทุกรุ่น ${monthLabel}`.trim()}
+          validUntil={thLongDate(nearestPromoEnd(promotions)) || undefined}
+        />
+        {/* คำถามแบบที่คนถาม Google และ AI จริง ตอบด้วยตัวเลขจากหลังบ้าน */}
+        {faq.length > 0 ? (
+          <section className="section" style={{ paddingTop: 0 }}>
+            <div className="sec-head"><div><h2>คำถามที่พบบ่อยเรื่องราคาและโปรโมชั่น BYD</h2></div></div>
+            <Faq items={faq} />
+          </section>
+        ) : null}
       </main>
     </>
   )
