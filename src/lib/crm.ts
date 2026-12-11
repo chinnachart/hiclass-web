@@ -54,14 +54,14 @@ const thaiDate = (iso: string) =>
     timeZone: 'Asia/Bangkok',
   })
 
-function crmEnv() {
+export function crmEnv() {
   const url = process.env.CRM_SUPABASE_URL
   const key = process.env.CRM_SUPABASE_SERVICE_KEY
   if (!url || !key) return null
   return { url: url.replace(/\/$/, ''), key }
 }
 
-async function rest(env: { url: string; key: string }, path: string, init: RequestInit & { prefer?: string }) {
+export async function rest(env: { url: string; key: string }, path: string, init: RequestInit & { prefer?: string }) {
   return fetch(`${env.url}/rest/v1/${path}`, {
     ...init,
     headers: {
