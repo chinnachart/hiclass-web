@@ -639,6 +639,8 @@ button.btn { font: inherit; cursor: pointer; }
 .callpick-list { display: flex; flex-direction: column; padding: 8px 12px; }
 .callpick-list a { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 10px; border-radius: 10px; }
 .callpick-list a:hover { background: var(--soft); }
+.callpick-opt { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 10px; border-radius: 10px; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
+.callpick-opt:hover, .callpick-opt:focus-visible { background: var(--soft); }
 .callpick-ico { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
 .callpick-main .callpick-ico { background: var(--soft); }
 .callpick-txt { display: flex; flex-direction: column; line-height: 1.35; }

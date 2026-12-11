@@ -10,7 +10,7 @@
 
 import type { SiteSettings } from './types'
 
-export type TrackEvent = 'test_drive' | 'register' | 'phone_click' | 'line_click' | 'trade_in' | 'service_appt'
+export type TrackEvent = 'test_drive' | 'register' | 'phone_click' | 'line_click' | 'trade_in' | 'service_appt' | 'service_phone_click' | 'service_line_click'
 
 const ATTR_KEY = 'hc-attr'
 const ATTR_TTL_MS = 90 * 24 * 60 * 60 * 1000
@@ -24,6 +24,9 @@ const GA_EVENT: Record<TrackEvent, string> = {
   // 11 ธ.ค. 2026 ฟอร์มเทิร์นรถ/นัดศูนย์บริการ แยกชื่อ ไม่ปนกับ generate_lead (ลีดขายรถ)
   trade_in: 'trade_in_submit',
   service_appt: 'service_appt_submit',
+  // ลูกค้าศูนย์บริการที่กดโทร/LINE: นับใน GA4 แยกชื่อ และไม่ยิง conversion Google Ads
+  service_phone_click: 'service_phone_click',
+  service_line_click: 'service_line_click',
 }
 
 type Gtag = (...args: unknown[]) => void
@@ -223,4 +226,47 @@ export function trackCta(info: CtaInfo) {
   try {
     window.gtag('event', 'cta_click', { ...info })
   } catch {}
+}
+
+/**
+ * แยกลูกค้าฝ่ายขายกับศูนย์บริการตอนกดโทร/LINE (14 ธ.ค. 2026)
+ * ฝ่ายขายกับศูนย์บริการใช้เบอร์และ LINE เดียวกัน Google Ads เลยนับลูกค้าซ่อมรถเป็น conversion ด้วย
+ * - หน้าฝั่งขาย (รุ่นรถ ราคา โปร ทดลองขับ ฯลฯ) = ฝ่ายขายเลย ไม่ถาม
+ * - หน้าฝั่งบริการ (ศูนย์บริการ EV Care สมัครงาน) = ศูนย์บริการเลย ไม่ยิง conversion
+ * - หน้ากลาง (หน้าแรก ติดต่อเรา สาขา ฯลฯ) = ถามลูกค้าครั้งเดียวต่อการเข้าเว็บ แล้วจำไว้
+ * - ปุ่มที่อยู่ใน data-dept="sales" / "service" ใช้ค่านั้นก่อนเสมอ
+ */
+export type Dept = 'sales' | 'service'
+
+const SALES_PATHS = ['/car-model', '/price', '/promotion', '/test-drive', '/register', '/compare', '/trade-in', '/rental']
+const SERVICE_PATHS = ['/service', '/ev-care', '/careers', '/ai-course']
+const under = (path: string | null | undefined, bases: string[]) => !!path && bases.some((b) => path === b || path.startsWith(b + '/'))
+
+export function deptFor(el: Element | null, pathname: string | null | undefined): Dept | null {
+  const marked = el?.closest?.('[data-dept]')?.getAttribute('data-dept')
+  if (marked === 'sales' || marked === 'service') return marked
+  if (under(pathname, SERVICE_PATHS)) return 'service'
+  if (under(pathname, SALES_PATHS)) return 'sales'
+  return null
+}
+
+export const DEPT_KEY = 'hc-dept'
+
+/** ลิงก์โทรหรือ LINE ไหม (ใช้ตัดสินว่าต้องแยกฝ่าย) */
+export function contactKind(href: string): 'phone' | 'line' | null {
+  if (href.startsWith('tel:')) return 'phone'
+  if (/^(https?:\/\/([a-z0-9-]+\.)*(line\.me|lin\.ee)(\/|$)|line:)/i.test(href)) return 'line'
+  return null
+}
+
+/** ส่ง event ตามฝ่าย: ฝ่ายขาย = phone_click/line_click (+ conversion Google Ads) | ศูนย์บริการ = GA4 อย่างเดียว */
+export function trackContact(
+  kind: 'phone' | 'line',
+  dept: Dept,
+  settings: Parameters<typeof track>[1],
+  params: Record<string, string | number | undefined> = {},
+) {
+  const ev: TrackEvent =
+    dept === 'service' ? (kind === 'phone' ? 'service_phone_click' : 'service_line_click') : kind === 'phone' ? 'phone_click' : 'line_click'
+  track(ev, settings, { ...params, dept })
 }
