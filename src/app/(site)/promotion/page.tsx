@@ -2,8 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Icon from '@/components/Icons'
 import { PromoGrid } from '@/components/Cards'
+import StartPriceTable from '@/components/StartPriceTable'
 import { getSiteData } from '@/lib/data'
-import { listMonths, parseMonth } from '@/lib/promoMonth'
+import { listMonths, parseMonth, monthKey } from '@/lib/promoMonth'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
 }
 
 export default async function PromotionPage() {
-  const { promotions } = await getSiteData()
+  const { promotions, models, settings } = await getSiteData()
+  const monthLabel = parseMonth(monthKey())?.labelBE || ''
   return (
     <>
       <section className="page-head">
@@ -43,6 +45,8 @@ export default async function PromotionPage() {
             ))}
           </p>
         </section>
+        {/* ราคาเป็นตัวหนังสือคู่กับโปรฯ ในหน้าเดียว ให้ Google และ AI อ่านได้ (11 ธ.ค. 2026) */}
+        <StartPriceTable models={models} settings={settings} title={`ราคาเริ่มต้น BYD ทุกรุ่น ${monthLabel}`.trim()} />
       </main>
     </>
   )

@@ -3,10 +3,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Icon from '@/components/Icons'
 import { PromoGrid, NewsCard } from '@/components/Cards'
+import StartPriceTable from '@/components/StartPriceTable'
 import Jsonld, { breadcrumbLd } from '@/components/Jsonld'
 import { getSiteData, getPromotionsInRange, getNewsList } from '@/lib/data'
-import { baht } from '@/lib/format'
-import { financeTable } from '@/lib/finance'
 import { parseMonth, isMonthAllowed, shiftMonth, monthKey, FIRST_MONTH } from '@/lib/promoMonth'
 import type { NewsItem } from '@/lib/types'
 
@@ -34,7 +33,6 @@ export default async function PromotionMonthPage({ params }: { params: Promise<{
 
   const [site, promotions, allNews] = await Promise.all([getSiteData(), getPromotionsInRange(pm.startIso, pm.endIso), getNewsList(60)])
   const { models, settings, branches } = site
-  const ft = financeTable(settings)
 
   // ข่าวที่เป็นโปรของเดือนนี้: ประกาศในเดือนนี้ หรือสิ้นสุดในเดือนนี้
   const news = (allNews as unknown as NewsItem[]).filter((n) => {
@@ -93,36 +91,7 @@ export default async function PromotionMonthPage({ params }: { params: Promise<{
           </section>
         ) : null}
 
-        <section className="section" style={{ paddingTop: 0 }}>
-          <div className="sec-head">
-            <div>
-              <h2>ราคาเริ่มต้น BYD ทุกรุ่น {pm.labelBE}</h2>
-              <p>ค่างวดโดยประมาณ ดาวน์ {ft.defaultDown}% ผ่อน {ft.defaultTerm} งวด — กดที่รุ่นเพื่อดูทุก trim ตารางผ่อน และนัดทดลองขับ</p>
-            </div>
-          </div>
-          <div className="card" style={{ overflowX: 'auto' }}>
-            <table className="price-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
-              <thead>
-                <tr>
-                  <th style={{ textAlign: 'left', padding: '10px 12px' }}>รุ่น</th>
-                  <th style={{ textAlign: 'right', padding: '10px 12px' }}>ราคาเริ่มต้น (บาท)</th>
-                  <th style={{ textAlign: 'right', padding: '10px 12px', whiteSpace: 'nowrap' }}>ค่างวด/เดือน</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {models.filter((m) => m.priceFrom > 0).map((m) => (
-                  <tr key={m.id} style={{ borderTop: '1px solid var(--line)' }}>
-                    <td style={{ padding: '10px 12px' }}><Link href={`/car-model/${m.slug}`}><b>BYD {m.name}</b></Link></td>
-                    <td style={{ padding: '10px 12px', textAlign: 'right' }}><b className="display">{baht(m.priceFrom)}</b></td>
-                    <td style={{ padding: '10px 12px', textAlign: 'right' }}>{baht(ft.pay(m.priceFrom, ft.defaultDown, ft.defaultTerm).perMonth)}</td>
-                    <td style={{ padding: '10px 12px', textAlign: 'right' }}><Link className="sec-link" href={`/car-model/${m.slug}#price`}>ตารางผ่อน <Icon name="chev" size={14} /></Link></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <StartPriceTable models={models} settings={settings} title={`ราคาเริ่มต้น BYD ทุกรุ่น ${pm.labelBE}`} />
       </main>
     </>
   )
