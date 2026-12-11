@@ -45,6 +45,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     })),
+    // หน้าโปรโมชันรายรุ่น (11 ธ.ค. 2026)
+    ...models.map((m) => ({
+      url: `${SITE}/promotion/${m.slug}`,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    })),
     ...branches.map((b) => ({
       url: `${SITE}/branches/${b.code}`,
       changeFrequency: 'monthly' as const,

@@ -78,6 +78,17 @@ export default async function PromotionPage() {
             ))}
           </p>
         </section>
+        {/* ลิงก์หน้าโปรรายรุ่น (11 ธ.ค. 2026) */}
+        <section className="section" style={{ paddingTop: 0 }}>
+          <div className="sec-head"><div><h2>โปรโมชั่นรายรุ่น</h2></div></div>
+          <p style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {models.filter((m) => m.priceFrom > 0).map((m) => (
+              <Link key={m.id} className="btn btn-outline" style={{ height: 36, fontSize: 13 }} href={`/promotion/${m.slug}`}>
+                โปร BYD {m.name}
+              </Link>
+            ))}
+          </p>
+        </section>
         {/* ราคาเป็นตัวหนังสือคู่กับโปรฯ ในหน้าเดียว ให้ Google และ AI อ่านได้ (11 ธ.ค. 2026) */}
         <StartPriceTable
           models={models}

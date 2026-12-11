@@ -16,6 +16,7 @@ import { NewsCard } from '@/components/Cards'
 import { ReviewGrid } from '@/components/Reviews'
 import { baht, rangeLabel } from '@/lib/format'
 import { financeTable } from '@/lib/finance'
+import { nearestPromoEnd } from '@/lib/promoFaq'
 import { modelTitle, modelDescription, defaultFaq, colorList, seoYear, modelOverview, modelFitFor, extraFaq, nearestModels } from '@/lib/seoModel'
 import { BODY_TYPES } from '@/lib/format'
 import type { Media, NewsItem } from '@/lib/types'
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const ft = financeTable(site.settings)
   const { perMonth } = ft.pay(m.priceFrom, ft.defaultDown, ft.defaultTerm)
   const title = modelTitle(m)
-  const description = modelDescription(m, perMonth)
+  const description = modelDescription(m, perMonth, undefined, nearestPromoEnd(site.promotions))
   const img = mediaOf(m.heroImage)?.url
   return {
     // absolute = ไม่ต่อท้าย template ของ layout (แบรนด์อยู่ใน modelTitle แล้ว)
@@ -88,6 +89,8 @@ export default async function ModelPage({ params }: { params: Promise<{ slug: st
             <p className="small mute">
               หรือผ่อนเริ่มต้นประมาณ <b style={{ color: 'var(--ink)' }}>{baht(perMonth)} บาท/เดือน</b> | ดาวน์ {ft.defaultDown}% | {ft.defaultTerm} งวด |{' '}
               <Link href={`/price/${m.slug}`} style={{ color: 'var(--red)', fontWeight: 600 }}>ดูตารางผ่อนเต็ม</Link>
+              {' | '}
+              <Link href={`/promotion/${m.slug}`} style={{ color: 'var(--red)', fontWeight: 600 }}>โปรโมชั่น {m.name} เดือนนี้</Link>
             </p>
             {m.variants && m.variants.length > 0 ? (
               <div className="stack" style={{ gap: 6, marginTop: 12 }}>

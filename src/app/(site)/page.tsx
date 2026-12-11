@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+import { baht } from '@/lib/format'
 import Image from 'next/image'
 import Link from 'next/link'
 import Icon from '@/components/Icons'
@@ -19,8 +21,25 @@ import { TIKTOK_URL } from '@/components/Footer'
 
 export const dynamic = 'force-dynamic'
 
-// หน้าแรกไม่มี canonical → /?utm=… /?fbclid=… ถูกนับเป็นคนละหน้า
-export const metadata = { alternates: { canonical: '/' } }
+/**
+ * หน้าแรกไม่มี canonical → /?utm=… /?fbclid=… ถูกนับเป็นคนละหน้า
+ * 11 ธ.ค. 2026 ชื่อหน้าใส่คำที่คนค้น (ราคา โปรโมชั่น ตารางผ่อน ทดลองขับ) และบอกว่ามีทั้งรถไฟฟ้าและ DM-i
+ * เดิมเขียนแค่ "รถยนต์ไฟฟ้า" ทั้งที่ครึ่งหนึ่งของรุ่นเป็นปลั๊กอินไฮบริด
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const { models, branches } = await getSiteData()
+  const priced = models.filter((m) => m.priceFrom > 0)
+  const from = priced.length ? Math.min(...priced.map((m) => m.priceFrom)) : 0
+  const names = branches.map((b) => b.name).join(' ')
+  return {
+    title: { absolute: `BYD กรุงเทพฯ ${branches.length} สาขา ราคา โปรโมชั่น ตารางผ่อน ทดลองขับ | BYD Hi-Class EV Car` },
+    description:
+      `ตัวแทนจำหน่าย BYD อย่างเป็นทางการ รถไฟฟ้าและปลั๊กอินไฮบริด DM-i ครบ ${models.length} รุ่น` +
+      (from ? ` ราคาเริ่มต้น ${baht(from)} บาท` : '') +
+      ` ดูราคา ตารางผ่อน โปรโมชั่นเดือนนี้ นัดทดลองขับฟรี ${branches.length} สาขา ${names}`,
+    alternates: { canonical: '/' },
+  }
+}
 
 
 // รุ่นที่ให้ขึ้นการ์ดแรกๆ ของ hero (ตามลำดับ) — แก้ตรงนี้ถ้าอยากเปลี่ยน

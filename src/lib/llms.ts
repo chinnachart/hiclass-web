@@ -55,6 +55,7 @@ export function buildLlmsTxt({
     const variants = (m.variants || []).filter((v) => v.name && v.price > 0)
     if (variants.length > 1) parts.push(`รุ่นย่อย ${variants.map((v) => `${oneLine(v.name)} ${baht(v.price)} บาท`).join(', ')}`)
     parts.push(`ตารางผ่อน ${u(`/price/${m.slug}`)}`)
+    parts.push(`โปรโมชั่น ${u(`/promotion/${m.slug}`)}`)
     out.push(`- [BYD ${m.name}](${u(`/car-model/${m.slug}`)}): ${parts.filter(Boolean).join(' | ')}`)
   }
 

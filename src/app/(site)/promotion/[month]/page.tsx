@@ -8,6 +8,7 @@ import Jsonld, { breadcrumbLd } from '@/components/Jsonld'
 import { getSiteData, getPromotionsInRange, getNewsList } from '@/lib/data'
 import { parseMonth, isMonthAllowed, shiftMonth, monthKey, FIRST_MONTH } from '@/lib/promoMonth'
 import type { NewsItem } from '@/lib/types'
+import ModelPromo, { modelPromoMetadata } from '@/components/ModelPromo'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,7 +18,13 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata({ params }: { params: Promise<{ month: string }> }): Promise<Metadata> {
   const { month } = await params
   const pm = parseMonth(month)
-  if (!pm || !isMonthAllowed(month)) return { title: 'ไม่พบหน้า' }
+  if (!pm) {
+    // ไม่ใช่เดือน ลองเป็นหน้าโปรรายรุ่น /promotion/<slug>
+    const site = await getSiteData()
+    const m = site.models.find((x) => x.slug === month)
+    return m ? modelPromoMetadata(m, site) : { title: 'ไม่พบหน้า' }
+  }
+  if (!isMonthAllowed(month)) return { title: 'ไม่พบหน้า' }
   const current = month === monthKey()
   return {
     title: `โปรโมชั่น BYD เดือน${pm.labelBE} ทุกรุ่น ดอกเบี้ย ของแถม ส่วนลด`,
@@ -29,7 +36,13 @@ export async function generateMetadata({ params }: { params: Promise<{ month: st
 export default async function PromotionMonthPage({ params }: { params: Promise<{ month: string }> }) {
   const { month } = await params
   const pm = parseMonth(month)
-  if (!pm || !isMonthAllowed(month)) notFound()
+  if (!pm) {
+    const site = await getSiteData()
+    const m = site.models.find((x) => x.slug === month)
+    if (!m) notFound()
+    return <ModelPromo m={m} site={site} />
+  }
+  if (!isMonthAllowed(month)) notFound()
 
   const [site, promotions, allNews] = await Promise.all([getSiteData(), getPromotionsInRange(pm.startIso, pm.endIso), getNewsList(60)])
   const { models, settings, branches } = site

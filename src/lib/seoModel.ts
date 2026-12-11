@@ -16,11 +16,48 @@ export function seoYear(now = new Date()): number {
  * Google ตัดหัวข้อที่ ~60 ตัวอักษร — วางคำที่คนค้นไว้หน้าสุด แบรนด์ไว้ท้าย
  * ★ 1 พ.ย. 2026 เดิมยาว ~93 ตัว (ต่อท้าย template "| BYD Hi-Class EV Car" อีกรอบ → Hi-Class ซ้ำ) — หน้ารุ่นใช้ title.absolute
  */
-export function modelTitle(m: CarModel, year = seoYear()): string {
-  return `BYD ${m.name} ${year} ราคา ตารางผ่อน สเปค สี | Hi-Class`
+/**
+ * ชื่ออ่านภาษาไทย ใส่ในชื่อหน้า เพราะคนไทยค้นทั้ง "atto 3" และ "อัตโต้ 3" (11 ธ.ค. 2026 เทียบ Metromobile)
+ * รุ่นใหม่ที่ไม่มีในนี้ = ไม่ใส่วงเล็บ หน้ายังทำงานปกติ
+ */
+export const THAI_READ: Record<string, string> = {
+  'sealion-7': 'ซีไลออน 7',
+  'sealion-6': 'ซีไลออน 6',
+  'sealion-5': 'ซีไลออน 5',
+  'atto-3': 'อัตโต้ 3',
+  'atto-2': 'อัตโต้ 2',
+  'atto-1': 'อัตโต้ 1',
+  dolphin: 'ดอลฟิน',
+  'seal-5': 'ซีล 5',
+  'seal-6': 'ซีล 6',
+  m6: 'เอ็ม 6',
 }
 
-export function modelDescription(m: CarModel, perMonth: number, year = seoYear()): string {
+/**
+ * ชื่อรุ่นสำหรับ SEO: รุ่นไฮบริดเติม DM-i (11 ธ.ค. 2026)
+ * Search Console: "byd seal 5 dm-i" อยู่อันดับ 10.7 แต่ "byd seal 5" อันดับ 7.0 เพราะหน้าไม่มีคำว่า DM-i
+ */
+export function seoName(m: Pick<CarModel, 'name' | 'powertrain'>): string {
+  return m.powertrain === 'phev' && !/dm-?i/i.test(m.name) ? `${m.name} DM-i` : m.name
+}
+
+/** วันที่แบบย่อในคำอธิบายผลค้นหา เช่น 13 ธ.ค. 69 (เวลาไทย) */
+export function shortThaiDate(iso?: string | null): string {
+  if (!iso) return ''
+  return new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'Asia/Bangkok' })
+}
+
+/**
+ * ชื่อหน้ารุ่น: ชื่อรุ่น + ชื่ออ่านไทย + ราคาเริ่มต้น (11 ธ.ค. 2026)
+ * เดิมไม่มีตัวเลขในชื่อหน้า ส่วน Metromobile ใส่ "เริ่ม ฿609,900" คนเห็นราคาตั้งแต่ในผลค้นหา
+ */
+export function modelTitle(m: CarModel, year = seoYear()): string {
+  const th = THAI_READ[m.slug] ? ` (บีวายดี ${THAI_READ[m.slug]})` : ''
+  const price = m.priceFrom > 0 ? ` เริ่ม ${baht(m.priceFrom)} บาท` : ''
+  return `BYD ${seoName(m)}${th} ราคา ${year}${price} ตารางผ่อน สเปค | Hi-Class`
+}
+
+export function modelDescription(m: CarModel, perMonth: number, year = seoYear(), promoEnd?: string | null): string {
   const range = m.rangeKm
     ? m.powertrain === 'phev'
       ? ` ระยะทางรวม ${m.rangeKm.toLocaleString('th-TH')} กม.`
@@ -28,7 +65,8 @@ export function modelDescription(m: CarModel, perMonth: number, year = seoYear()
     : ''
   const colors = m.colors?.length ? ` ${m.colors.length} สี` : m.colorsCount ? ` ${m.colorsCount} สี` : ''
   // ★ 1 พ.ย. 2026 Google ตัดคำอธิบายที่ ~155 ตัว (เดิม ~190) — ตัวเลขสำคัญไว้หน้า ข้อความชวนกดไว้ท้าย
-  return `BYD ${m.name} ${year} ราคาเริ่ม ${baht(m.priceFrom)} บาท ผ่อน ${baht(perMonth)}/เดือน${range}${colors} ดูสเปค ตารางผ่อน นัดทดลองขับฟรี Hi-Class 6 สาขา`
+  const promo = promoEnd ? ` โปรถึง ${shortThaiDate(promoEnd)}` : ''
+  return `BYD ${seoName(m)} ${year} ราคาเริ่ม ${baht(m.priceFrom)} บาท${promo} ผ่อน ${baht(perMonth)}/เดือน${range}${colors} ดูสเปค ตารางผ่อน นัดทดลองขับฟรี Hi-Class 6 สาขา`
 }
 
 /**
