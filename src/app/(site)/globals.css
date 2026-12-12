@@ -13,8 +13,8 @@
   --red: #c8102e;
   --red-dark: #a50d26;
   --red-soft: #fdecef;
-  --green: #06c755;
-  --green-dark: #05a848;
+  --green: #00803a; /* เขียว LINE เข้มขึ้นให้ตัวอักษรอ่านชัด (ตัดกับพื้นขาว 5:1 ตามเกณฑ์ Accessibility) เดิม #06c755 */
+  --green-dark: #006b30;
   --green-soft: #eaf9f0;
   --amber-soft: #fff6e5;
   --radius: 16px;
@@ -452,12 +452,15 @@ input[type="range"] { width: 100%; height: 28px; margin: 0; accent-color: var(--
 .slider-btn.prev svg { transform: rotate(180deg); }
 .slider-btn.next { right: 10px; }
 @media (min-width: 900px) { .slider-btn { display: inline-flex; } }
-.slider-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+.slider-dots { display: flex; justify-content: center; gap: 0; margin-top: 2px; }
+/* พื้นที่กด 24x24 ตามเกณฑ์นิ้วกดบนมือถือ ส่วนจุดที่เห็นยังเล็กเท่าเดิม (วาดด้วย ::before) */
 .slider-dots button {
-  width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px;
-  background: var(--line); cursor: pointer;
+  width: 24px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
 }
-.slider-dots button.on { width: 22px; background: var(--ink); }
+.slider-dots button::before { content: ''; width: 8px; height: 8px; border-radius: 999px; background: var(--line); }
+.slider-dots button.on { width: 30px; }
+.slider-dots button.on::before { width: 22px; background: var(--ink); }
 
 /* ---------- FAQ ---------- */
 .faq { display: grid; gap: 8px; }

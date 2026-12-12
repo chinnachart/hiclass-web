@@ -45,7 +45,7 @@ export default function ModelGrid({ models, limit, wide }: { models: CarModel[];
 
   return (
     <div className="stack" style={{ gap: 14 }}>
-      <div className="pills" role="tablist">
+      <div className="pills" role="group" aria-label="กรองตามประเภทรถ">
         {FILTERS.map((f) => (
           <button
             key={f.key}

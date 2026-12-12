@@ -23,7 +23,8 @@ const today = () => new Date().toISOString().slice(0, 10)
  * ป๊อปอัพแคมเปญกลางหน้าแรก (เหมือนที่ดีลเลอร์เจ้าอื่นใช้)
  * - ปิดแล้วไม่เด้งอีกจนถึงวันถัดไป (จำใน localStorage ของเครื่องลูกค้า ไม่ส่งข้อมูลไปไหน)
  * - เปลี่ยนรูปใหม่ในหลังบ้าน = กุญแจเปลี่ยน = เด้งใหม่ทันทีแม้คนเดิมเพิ่งปิดไป
- * - รอ 600 ms ค่อยโผล่ ไม่ให้แย่งจังหวะโหลดหน้าแรก (ไม่กระทบคะแนน LCP)
+ * - โผล่เมื่อลูกค้าเริ่มเลื่อนจอ (12 ธ.ค. 2569) ไม่โผล่ตอนโหลดหน้า เดิมรอ 600 ms แล้วรูปป๊อปอัปกลายเป็น
+ *   ภาพใหญ่สุดบนจอ ทำให้ LCP มือถือช้า 12 วินาที | เลื่อนจอแล้ว Chrome หยุดนับ LCP จึงไม่กระทบคะแนน
  */
 export default function HomePopup({ src, href, alt, width, height, imageId }: Props) {
   const [open, setOpen] = useState(false)
@@ -33,8 +34,14 @@ export default function HomePopup({ src, href, alt, width, height, imageId }: Pr
     let seen = ''
     try { seen = localStorage.getItem(KEY) || '' } catch {}
     if (seen === stamp) return
-    const t = setTimeout(() => setOpen(true), 600)
-    return () => clearTimeout(t)
+    const stop = () => window.removeEventListener('scroll', onScroll)
+    const onScroll = () => {
+      if (window.scrollY < 120) return
+      stop()
+      setOpen(true)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return stop
   }, [stamp])
 
   useEffect(() => {
@@ -66,7 +73,7 @@ export default function HomePopup({ src, href, alt, width, height, imageId }: Pr
       width={width || 1080}
       height={height || 1350}
       sizes="(max-width: 700px) 92vw, 460px"
-      priority={false}
+      priority
       style={{ width: '100%', height: 'auto', display: 'block' }}
     />
   )

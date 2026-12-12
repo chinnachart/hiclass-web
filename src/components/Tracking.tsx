@@ -80,7 +80,17 @@ export default function Tracking(settings: Props) {
         ${gaId ? `gtag('config', '${gaId}', { anonymize_ip: true });` : ''}
         ${adsId ? `gtag('config', '${adsId}');` : ''}
         // โหลด gtag.js หลังตั้งค่า consent แล้วเท่านั้น (ลำดับสำคัญ ไม่งั้นครั้งแรกจะตั้งคุกกี้ก่อนถาม)
-        (function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${primary}';document.head.appendChild(s);})();
+        // หน่วงโหลด (12 ธ.ค. 2569): โหลดเมื่อลูกค้าแตะ เลื่อน หรือกดปุ่มครั้งแรก หรือ 3.5 วินาทีหลังหน้าโหลดเสร็จ
+        // คำสั่ง gtag() ที่เรียกก่อนหน้านั้นต่อคิวใน dataLayer แล้วถูกส่งครบเมื่อสคริปต์มาถึง
+        (function(){
+          var done=false, ev=['pointerdown','touchstart','keydown','scroll'];
+          function load(){ if(done) return; done=true;
+            ev.forEach(function(e){ window.removeEventListener(e, load, true); });
+            var s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtag/js?id=${primary}'; document.head.appendChild(s); }
+          ev.forEach(function(e){ window.addEventListener(e, load, {capture:true, passive:true}); });
+          function later(){ setTimeout(load, 3500); }
+          if (document.readyState === 'complete') later(); else window.addEventListener('load', later, {once:true});
+        })();
       `}</Script>
     </>
   )
