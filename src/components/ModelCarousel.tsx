@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { preload } from 'react-dom'
 import { SCENE_SLUGS } from '@/lib/scenes'
 import s from './ModelCarousel.module.css'
 import CallPicker from './CallPicker'
@@ -59,6 +60,9 @@ function CountUp({ value, active }: { value: number; active: boolean }) {
 
 /** Hero หน้าแรก: การ์ดรถปัดซ้าย-ขวาทุกรุ่น (แทนสไลด์ข้อเสนอเดิม · 1 พ.ย. 2026) */
 export default function ModelCarousel({ models, lineUrl, branches = [] }: { models: CarouselModel[]; lineUrl?: string | null; branches?: Branch[] }) {
+  // ฉากหลังการ์ดแรกเป็นภาพใหญ่สุดบนจอ (LCP) แต่เป็น background-image เบราว์เซอร์จึงเจอช้า → สั่งโหลดล่วงหน้าใน <head>
+  const firstScene = models[0] && SCENES[models[0].slug]
+  if (firstScene) preload(firstScene, { as: 'image', fetchPriority: 'high' })
   const track = useRef<HTMLDivElement>(null)
   const chips = useRef<HTMLDivElement>(null)
   const [cur, setCur] = useState(0)
