@@ -27,6 +27,7 @@
 - /test-drive: interest Hot · test_drive true · appointment_date/slot · notes เริ่ม `สะดวก: …` · ตั้งแต่ 13 พ.ย. 2026 ส่วนต่างๆ ของ notes คั่นด้วยขีดตั้ง ` | ` (เดิมจุดกลาง) — CNC v369 อ่านด้วย regex ที่หยุดได้ทั้งจุดกลางและขีดตั้ง
 - /register: interest Warm · test_drive false · notes `อีเมล: … | LINE ID: … | หมายเหตุ: …`
 - ทั้งสอง: notes ต่อท้าย `ที่มา: … | gclid:… | หน้าแรกที่เข้า:…`
+- กันลีดซ้ำ (12 ธ.ค. 2026): เบอร์เดิมส่งฟอร์มซ้ำภายใน 24 ชม. (ทุกสาขา ทั้งสองฟอร์ม ลีดที่ยังไม่หลุด) ไม่สร้างลีดใหม่ ไม่ยิงกระดิ่ง ไม่ยิง conversion แต่ต่อท้าย notes ใบแรกว่า `ลูกค้าส่งฟอร์มซ้ำ <เวลา>: … สาขา… รุ่น… วันที่เลือก…` (ห้ามใช้คำ `สะดวก:` `ที่มา:` ในส่วนนี้) อยู่ใน `createLead` ของ `src/lib/crm.ts`
 - กระดิ่ง `notifications` kind 'web_lead' tab 'mktleads' ref = lead id · body ห้ามมีเบอร์
 - /trade-in → `trade_in_requests` · /service#appointment → `service_appointments` (ไม่ใช่ลีด)
 - ลีดสาขาเหม่งจ๋าย (ยังไม่มีทีมขายประจำ): เว็บส่ง branch 'เหม่งจ๋าย' ตามเดิม แต่กระดิ่งไปทีมรัชดา (`POOL_HOME_BRANCH` ใน `src/lib/crm.ts`) และ CNC ใช้ `pool_home_branch()` ให้ทีมรัชดาเห็น กดรับ โยกได้ ต้องแก้สองฝั่งพร้อมกัน

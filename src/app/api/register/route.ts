@@ -93,5 +93,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: 'ระบบขัดข้องชั่วคราว รบกวนโทรหาสาขาโดยตรง' }, { status: 502 })
   }
 
-  return NextResponse.json(result.reason === 'filtered' ? { ok: true, q: 1 } : { ok: true })
+  return NextResponse.json(result.reason === 'filtered' || result.reason === 'duplicate' ? { ok: true, q: 1 } : { ok: true })
 }

@@ -119,6 +119,23 @@ export async function createLead(input: LeadInput): Promise<{ ok: boolean; reaso
     return { ok: true, reason: 'logged-only' }
   }
 
+  // ลูกค้าส่งฟอร์มซ้ำ (เบอร์เดิมภายใน 24 ชม.) → ไม่สร้างลีดใหม่ ต่อท้าย notes ของลีดใบแรกแทน
+  // (12 ธ.ค. 2569 ลูกค้า 1 คนส่ง 5 ครั้งใน 70 วินาที เซลส์ 3 สาขาโทรหาคนเดียวกัน)
+  const phoneDigits = onlyDigits(input.phone)
+  if (phoneDigits.length >= 9) {
+    try {
+      const dup = await findRecentWebLead(env, phoneDigits)
+      if (dup) {
+        const extra = duplicateNote({ kind, branch, model, apptText, comment: input.comment, lineId: input.lineId, email: input.email })
+        await appendNote(env, dup, extra)
+        return { ok: true, reason: 'duplicate', leadId: dup.id }
+      }
+    } catch (e) {
+      // เช็คซ้ำไม่สำเร็จ → บันทึกเป็นลีดใหม่ตามปกติ (ยอมซ้ำดีกว่าทำลีดหาย)
+      console.error('[lead] เช็คลีดซ้ำไม่สำเร็จ', e instanceof Error ? e.message : e)
+    }
+  }
+
   const res = await rest(env, 'crm_leads?select=id', { method: 'POST', body: JSON.stringify(row), prefer: 'return=representation' })
   if (!res.ok) {
     const detail = await res.text().catch(() => '')
@@ -140,6 +157,61 @@ export async function createLead(input: LeadInput): Promise<{ ok: boolean; reaso
   }
 
   return { ok: true, leadId }
+}
+
+export const DUP_WINDOW_HOURS = 24
+
+/** ลีดเว็บใบแรกของเบอร์นี้ในช่วง 24 ชม. ที่ยังไม่ปิดลีดหลุด (ทุกสาขา ทั้งฟอร์มทดลองขับและลงทะเบียน) */
+async function findRecentWebLead(env: { url: string; key: string }, phoneDigits: string) {
+  const since = new Date(Date.now() - DUP_WINDOW_HOURS * 3_600_000).toISOString()
+  const q =
+    `crm_leads?select=id,notes&contact_info=eq.${phoneDigits}` +
+    `&lead_source=in.(${encodeURIComponent('Website,"Lead Test Drive"')})` +
+    `&is_legacy=eq.false&lead_lost=eq.false&created_at=gte.${encodeURIComponent(since)}` +
+    `&order=created_at.asc&limit=1`
+  const r = await rest(env, q, { method: 'GET' })
+  if (!r.ok) throw new Error(`dup lookup ${r.status}`)
+  const rows = (await r.json()) as { id: number; notes: string | null }[]
+  return rows[0] || null
+}
+
+const bkkStamp = (d = new Date()) =>
+  d.toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' })
+
+/** ข้อความต่อท้ายเมื่อลูกค้าส่งซ้ำ — ไม่ใช้คำว่า "สะดวก:" และ "ที่มา:" เพื่อไม่ให้ CNC อ่านนัดหรือที่มาผิดใบ */
+export function duplicateNote(p: {
+  kind: LeadKind
+  branch: string
+  model: string | null
+  apptText: string
+  comment?: string
+  lineId?: string
+  email?: string
+  at?: Date
+}) {
+  return [
+    `ลูกค้าส่งฟอร์มซ้ำ ${bkkStamp(p.at)}: ${p.kind === 'register' ? 'ลงทะเบียนความสนใจ' : 'นัดทดลองขับ'} สาขา${p.branch}`,
+    p.model ? `รุ่น ${p.model}` : null,
+    p.apptText ? `วันที่เลือก ${p.apptText}` : null,
+    p.email ? `อีเมล ${p.email}` : null,
+    p.lineId ? `LINE ${p.lineId}` : null,
+    p.comment ? `ข้อความ ${p.comment}` : null,
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
+
+const NOTES_MAX = 4000
+
+async function appendNote(env: { url: string; key: string }, lead: { id: number; notes: string | null }, extra: string) {
+  const cur = lead.notes || ''
+  if (cur.length + extra.length + 3 > NOTES_MAX) return // ส่งซ้ำมากเกินไป ไม่ต่อแล้ว
+  const r = await rest(env, `crm_leads?id=eq.${lead.id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ notes: cur ? `${cur} | ${extra}` : extra }),
+    prefer: 'return=minimal',
+  })
+  if (!r.ok) throw new Error(`append note ${r.status} ${(await r.text().catch(() => '')).slice(0, 200)}`)
 }
 
 async function notifyBranch(
