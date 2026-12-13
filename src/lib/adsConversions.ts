@@ -77,14 +77,17 @@ export function buildConversions(leads: LeadRow[], bookings: BookingRow[], now =
   return out
 }
 
-/** เวลาไทยรูปแบบที่ Google Ads รับ: yyyy-MM-dd HH:mm:ss (คู่กับ Parameters:TimeZone=Asia/Bangkok) */
-function bkk(t: Date): string {
+/**
+ * เวลาไทยพร้อม timezone ในตัว: yyyy-MM-dd HH:mm:ss+07:00 (รูปแบบที่ Google Ads รับ)
+ * ไม่ใช้บรรทัด Parameters:TimeZone แล้ว เพราะ Data Manager อ่านบรรทัดแรกเป็นหัวคอลัมน์
+ */
+export function bkk(t: Date): string {
   const s = new Date(t.getTime() + 7 * 3_600_000).toISOString()
-  return `${s.slice(0, 10)} ${s.slice(11, 19)}`
+  return `${s.slice(0, 10)} ${s.slice(11, 19)}+07:00`
 }
 
 export function toCsv(rows: ConversionRow[]): string {
-  const lines = ['Parameters:TimeZone=Asia/Bangkok', 'Google Click ID,Conversion Name,Conversion Time']
+  const lines = ['Google Click ID,Conversion Name,Conversion Time']
   for (const r of rows) lines.push(`${r.gclid},${r.name},${bkk(r.time)}`)
   return lines.join('\n') + '\n'
 }
