@@ -7,6 +7,7 @@ import BotTrap from './BotTrap'
 import type { Branch, CarModel, SiteSettings } from '@/lib/types'
 import { APPOINTMENT_SLOTS } from '@/lib/appointment'
 import { attributionText, track } from '@/lib/track'
+import { useDefaultBranch } from '@/lib/useDefaultBranch'
 
 type Props = {
   models: CarModel[]
@@ -53,6 +54,7 @@ export default function TestDriveForm({ models, branches, settings, defaultModel
   const uid = useId()
   const initialModel = models.find((m) => m.name === defaultModel)?.name || models[0]?.name || ''
   const [model, setModel] = useState(initialModel)
+  const [branch, setBranch] = useDefaultBranch(branches, defaultBranch)
   // วันนัด: 'call' = ให้เซลส์โทรนัด (ค่าเริ่มต้น ไม่ต้องเลือกอะไร) · 'other' = เปิดช่องเลือกวันเอง · อื่นๆ = key ของ dayOpts
   const [dayOpts, setDayOpts] = useState<DayOpt[]>([])
   const [day, setDay] = useState('call')
@@ -153,7 +155,7 @@ export default function TestDriveForm({ models, branches, settings, defaultModel
 
       <div className="field">
         <label htmlFor={id('branch')}>สาขาที่สะดวก</label>
-        <select id={id('branch')} name="branch" defaultValue={defaultBranch || branches[0]?.name}>
+        <select id={id('branch')} name="branch" value={branch} onChange={(e) => setBranch(e.target.value)}>
           {branches.map((b) => (
             <option key={b.id} value={b.name}>BYD Hi-Class {b.name}</option>
           ))}

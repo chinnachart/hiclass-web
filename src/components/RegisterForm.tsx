@@ -7,6 +7,7 @@ import CallPicker from './CallPicker'
 import BotTrap from './BotTrap'
 import type { Branch, CarModel, SiteSettings } from '@/lib/types'
 import { attributionText, track } from '@/lib/track'
+import { useDefaultBranch } from '@/lib/useDefaultBranch'
 
 type Props = {
   models: CarModel[]
@@ -32,6 +33,7 @@ export default function RegisterForm({ models, branches, settings, defaultModel,
   const ordered = orderModels(models)
   const initialModel = ordered.find((m) => m.name === defaultModel)?.name || ''
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
+  const [branch, setBranch] = useDefaultBranch(branches, defaultBranch)
   const [message, setMessage] = useState('')
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -135,9 +137,9 @@ export default function RegisterForm({ models, branches, settings, defaultModel,
       <div className="field">
         <span style={{ fontSize: 13, fontWeight: 600 }}>สาขาที่ท่านต้องการ <span style={{ color: 'var(--red)' }}>*</span></span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {branches.map((b, i) => (
+          {branches.map((b) => (
             <label key={b.id} className="check" style={{ fontSize: 14, color: 'var(--ink)', alignItems: 'center' }}>
-              <input type="radio" name="branch" value={b.name} required defaultChecked={defaultBranch ? b.name === defaultBranch : i === 0} />
+              <input type="radio" name="branch" value={b.name} required checked={b.name === branch} onChange={() => setBranch(b.name)} />
               <span>สาขา {b.name}</span>
             </label>
           ))}
