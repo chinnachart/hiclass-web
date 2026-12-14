@@ -57,7 +57,7 @@ export function modelTitle(m: CarModel, year = seoYear()): string {
   return `BYD ${seoName(m)}${th} ราคา ${year}${price} ตารางผ่อน สเปค | Hi-Class`
 }
 
-export function modelDescription(m: CarModel, perMonth: number, year = seoYear(), promoEnd?: string | null): string {
+export function modelDescription(m: CarModel, perMonth: number, year = seoYear(), promoEnd?: string | null, promoNote?: string): string {
   const range = m.rangeKm
     ? m.powertrain === 'phev'
       ? ` ระยะทางรวม ${m.rangeKm.toLocaleString('th-TH')} กม.`
@@ -65,7 +65,8 @@ export function modelDescription(m: CarModel, perMonth: number, year = seoYear()
     : ''
   const colors = m.colors?.length ? ` ${m.colors.length} สี` : m.colorsCount ? ` ${m.colorsCount} สี` : ''
   // ★ 1 พ.ย. 2026 Google ตัดคำอธิบายที่ ~155 ตัว (เดิม ~190) — ตัวเลขสำคัญไว้หน้า ข้อความชวนกดไว้ท้าย
-  const promo = promoEnd ? ` โปรถึง ${shortThaiDate(promoEnd)}` : ''
+  // promoNote เช่น "ต่อแคมเปญ Motor Expo" ใช้เมื่อโปรฯ ไม่มีวันสิ้นสุด (14 ธ.ค. 2026)
+  const promo = promoEnd ? ` โปรถึง ${shortThaiDate(promoEnd)}` : promoNote ? ` ${promoNote}` : ''
   return `BYD ${seoName(m)} ${year} ราคาเริ่ม ${baht(m.priceFrom)} บาท${promo} ผ่อน ${baht(perMonth)}/เดือน${range}${colors} ดูสเปค ตารางผ่อน นัดทดลองขับฟรี Hi-Class 6 สาขา`
 }
 

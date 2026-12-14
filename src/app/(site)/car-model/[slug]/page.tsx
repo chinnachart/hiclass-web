@@ -16,7 +16,7 @@ import { NewsCard } from '@/components/Cards'
 import { ReviewGrid } from '@/components/Reviews'
 import { baht, rangeLabel } from '@/lib/format'
 import { financeTable } from '@/lib/finance'
-import { nearestPromoEnd } from '@/lib/promoFaq'
+import { nearestPromoEnd, extendedExpoPromo, EXPO_EXTENDED_LABEL } from '@/lib/promoFaq'
 import { modelTitle, modelDescription, defaultFaq, colorList, seoYear, modelOverview, modelFitFor, extraFaq, nearestModels } from '@/lib/seoModel'
 import { BODY_TYPES } from '@/lib/format'
 import type { Media, NewsItem } from '@/lib/types'
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const ft = financeTable(site.settings)
   const { perMonth } = ft.pay(m.priceFrom, ft.defaultDown, ft.defaultTerm)
   const title = modelTitle(m)
-  const description = modelDescription(m, perMonth, undefined, nearestPromoEnd(site.promotions))
+  const description = modelDescription(m, perMonth, undefined, nearestPromoEnd(site.promotions), extendedExpoPromo(site.promotions) ? EXPO_EXTENDED_LABEL : undefined)
   const img = mediaOf(m.heroImage)?.url
   return {
     // absolute = ไม่ต่อท้าย template ของ layout (แบรนด์อยู่ใน modelTitle แล้ว)

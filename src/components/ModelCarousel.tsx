@@ -113,7 +113,7 @@ export default function ModelCarousel({ models, lineUrl, branches = [] }: { mode
           <h1 className={s.kicker}>BYD Hi-Class EV Car | ยอดส่งมอบทั้งกรุ๊ป 10,000+ คัน</h1>
           {/* เจ้าของสั่ง 13 พ.ย. 2569: เหลือหัวข้อบรรทัดเดียว ตัด "เลือก BYD ที่ใช่" และบรรทัดรอง */}
           <p className={s.title}>
-            <em>รับโปรลับเฉพาะในงาน Motor Expo</em>
+            <em>ต่อแคมเปญ Motor Expo รับโปรลับ</em>
           </p>
         </div>
       </div>

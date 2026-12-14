@@ -24,6 +24,16 @@ export function nearestPromoEnd(promotions: Promotion[]): string | null {
   return ends[0] || null
 }
 
+/**
+ * แคมเปญ Motor Expo ที่ต่ออายุหลังจบงาน (14 ธ.ค. 2026 เจ้าของสั่ง): โปรฯ ที่ชื่อหรือป้ายมีคำว่า Motor Expo และไม่ได้ตั้งวันสิ้นสุด
+ * ใช้เปิดคำถาม "ราคา Motor Expo หลังจบงาน" และข้อความ "ต่อแคมเปญ Motor Expo" แบบไม่บอกวันสิ้นสุด
+ * ทีมการตลาดใส่วันสิ้นสุดหรือเปลี่ยนชื่อโปรฯ ในหลังบ้านเมื่อไร ข้อความชุดนี้หายเอง ไม่ต้องแก้โค้ด
+ */
+export function extendedExpoPromo(promotions: Promotion[]): Promotion | null {
+  return promotions.find((p) => !p.endDate && /motor\s*expo/i.test(`${p.title || ''} ${p.badge || ''}`)) || null
+}
+export const EXPO_EXTENDED_LABEL = 'ต่อแคมเปญ Motor Expo'
+
 export type FaqItem = { question: string; answer: string }
 
 export function buildPromoFaq({
@@ -54,14 +64,33 @@ export function buildPromoFaq({
   const end = thLongDate(nearestPromoEnd(promotions))
   const cheapest = priced[0]
   const second = priced[1]
+  const expo = extendedExpoPromo(promotions)
 
   out.push({
     question: `ราคา BYD${when} แต่ละรุ่นเริ่มต้นเท่าไหร่`,
     answer:
       `ราคาเริ่มต้น BYD ที่ Hi-Class EV Car${when}: ` +
       priced.map((m) => `BYD ${m.name} ${baht(m.priceFrom)} บาท`).join(', ') +
-      `${end ? ` ข้อเสนอปัจจุบันใช้ได้ถึงวันที่ ${end}` : ''} ราคายังไม่รวมค่าจดทะเบียนและประกันภัย และอาจเปลี่ยนตามแคมเปญ`,
+      `${end ? ` ข้อเสนอปัจจุบันใช้ได้ถึงวันที่ ${end}` : expo ? ` เป็นราคา${EXPO_EXTENDED_LABEL}` : ''} ราคายังไม่รวมค่าจดทะเบียนและประกันภัย และอาจเปลี่ยนตามแคมเปญ`,
   })
+
+  if (expo) {
+    // คนค้น "ราคา motor expo หลังงาน" ทั้งใน Google และถาม ChatGPT/Gemini: ตอบว่าต่อโปรฯ ในประโยคแรก ไม่บอกวันสิ้นสุด
+    out.push({
+      question: 'ราคา BYD งาน Motor Expo หลังจบงาน ยังได้ราคานี้อยู่ไหม',
+      answer:
+        `ได้ BYD Hi-Class EV Car ${EXPO_EXTENDED_LABEL} หลังจบงาน ราคาและข้อเสนอเดียวกับในงาน Motor Expo 2026 ` +
+        `ราคาเริ่มต้น BYD ${cheapest.name} ${baht(cheapest.priceFrom)} บาท` +
+        (second ? ` BYD ${second.name} ${baht(second.priceFrom)} บาท` : '') +
+        ` จองได้${branches.length ? `ทั้ง ${branches.length} สาขา` : 'ทุกสาขา'} ข้อเสนอรายรุ่นสอบถามที่โชว์รูมหรือทาง LINE ได้`,
+    })
+    out.push({
+      question: 'ไม่ได้ไปงาน Motor Expo ซื้อ BYD ราคาเดียวกับในงานได้ที่ไหน',
+      answer:
+        `ซื้อได้ที่โชว์รูม BYD Hi-Class EV Car ทุกสาขา${branches.length ? ` ได้แก่ ${branches.map((b) => b.name).join(', ')}` : ''} ` +
+        `ช่วง${EXPO_EXTENDED_LABEL} ราคาเท่ากับในงาน ไม่ต้องเดินทางไปงาน นัดทดลองขับหรือขอใบเสนอราคาบนเว็บได้ฟรี`,
+    })
+  }
 
   out.push({
     question: 'BYD รุ่นไหนราคาถูกที่สุดตอนนี้',

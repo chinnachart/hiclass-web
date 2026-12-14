@@ -7,7 +7,7 @@ import Jsonld, { faqLd, breadcrumbLd, carListLd } from '@/components/Jsonld'
 import { getSiteData } from '@/lib/data'
 import { baht } from '@/lib/format'
 import { financeTable } from '@/lib/finance'
-import { buildPromoFaq, nearestPromoEnd, thLongDate } from '@/lib/promoFaq'
+import { buildPromoFaq, nearestPromoEnd, thLongDate, extendedExpoPromo, EXPO_EXTENDED_LABEL } from '@/lib/promoFaq'
 import { listMonths, parseMonth, monthKey } from '@/lib/promoMonth'
 
 export const dynamic = 'force-dynamic'
@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       `โปรโมชั่นรถยนต์ BYD ล่าสุดจาก Hi-Class EV Car ทั้ง ${branches.length} สาขาในกรุงเทพฯ` +
       (top ? ` ราคาเริ่มต้น ${top}` : '') +
-      (end ? ` ถึงวันที่ ${end}` : '') +
+      (end ? ` ถึงวันที่ ${end}` : extendedExpoPromo(promotions) ? ` ${EXPO_EXTENDED_LABEL}` : '') +
       ' พร้อมตารางราคาและค่างวดทุกรุ่น',
     alternates: { canonical: '/promotion' },
   }
@@ -95,6 +95,7 @@ export default async function PromotionPage() {
           settings={settings}
           title={`ราคาเริ่มต้น BYD ทุกรุ่น ${monthLabel}`.trim()}
           validUntil={thLongDate(nearestPromoEnd(promotions)) || undefined}
+          note={extendedExpoPromo(promotions) ? `เป็นราคา${EXPO_EXTENDED_LABEL}` : undefined}
         />
         {/* คำถามแบบที่คนถาม Google และ AI จริง ตอบด้วยตัวเลขจากหลังบ้าน */}
         {faq.length > 0 ? (

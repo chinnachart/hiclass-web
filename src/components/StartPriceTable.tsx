@@ -16,12 +16,15 @@ export default function StartPriceTable({
   settings,
   title,
   validUntil,
+  note,
 }: {
   models: CarModel[]
   settings: SiteSettings
   title: string
   /** วันสิ้นสุดของโปรฯ ปัจจุบัน แบบข้อความ เช่น "13 ธันวาคม 2569" (ไม่ส่ง = ไม่แสดงวัน) */
   validUntil?: string
+  /** ข้อความแทนวันสิ้นสุด เมื่อโปรฯ ไม่มีวันสิ้นสุด เช่น "ราคาต่อแคมเปญ Motor Expo" */
+  note?: string
 }) {
   const rows = models.filter((m) => m.priceFrom > 0)
   if (rows.length === 0) return null
@@ -60,7 +63,7 @@ export default function StartPriceTable({
         </table>
       </div>
       <p className="small mute" style={{ marginTop: 10 }}>
-        ราคาเริ่มต้นอัปเดตตามแคมเปญล่าสุด{validUntil ? ` ข้อเสนอปัจจุบันใช้ได้ถึงวันที่ ${validUntil}` : ''} ยังไม่รวมค่าจดทะเบียนและประกันภัย เงื่อนไขเป็นไปตามที่บริษัทกำหนด
+        ราคาเริ่มต้นอัปเดตตามแคมเปญล่าสุด{validUntil ? ` ข้อเสนอปัจจุบันใช้ได้ถึงวันที่ ${validUntil}` : note ? ` ${note}` : ''} ยังไม่รวมค่าจดทะเบียนและประกันภัย เงื่อนไขเป็นไปตามที่บริษัทกำหนด
       </p>
     </section>
   )

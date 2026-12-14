@@ -7,7 +7,7 @@ import Jsonld, { breadcrumbLd, faqLd } from '@/components/Jsonld'
 import { baht } from '@/lib/format'
 import { financeTable } from '@/lib/finance'
 import { modelPromoFaq, priceRowsOf } from '@/lib/modelPromo'
-import { nearestPromoEnd, thLongDate } from '@/lib/promoFaq'
+import { nearestPromoEnd, thLongDate, extendedExpoPromo, EXPO_EXTENDED_LABEL } from '@/lib/promoFaq'
 import { parseMonth, monthKey } from '@/lib/promoMonth'
 import { seoName, shortThaiDate } from '@/lib/seoModel'
 import type { CarModel } from '@/lib/types'
@@ -37,7 +37,7 @@ export function modelPromoMetadata(m: CarModel, site: SiteData): Metadata {
   const title = `โปรโมชั่น BYD ${name} ${dateLabel()} ราคาเริ่ม ${baht(m.priceFrom)} บาท`.replace(/\s+/g, ' ')
   const description =
     `โปรโมชั่น BYD ${name} ล่าสุดจาก Hi-Class EV Car ราคาเริ่มต้น ${baht(m.priceFrom)} บาท` +
-    (end ? ` ถึง ${shortThaiDate(end)}` : '') +
+    (end ? ` ถึง ${shortThaiDate(end)}` : extendedExpoPromo(site.promotions) ? ` ${EXPO_EXTENDED_LABEL}` : '') +
     ` ผ่อนประมาณ ${baht(perMonth)} บาท/เดือน ดูราคาทุกรุ่นย่อย ค่างวด และนัดทดลองขับฟรี ${site.branches.length} สาขา`
   return {
     title,
@@ -71,7 +71,7 @@ export default function ModelPromo({ m, site }: { m: CarModel; site: SiteData })
           <h1>โปรโมชั่น BYD {name} {label}</h1>
           <p className="lead">
             {rows.length ? `ราคาเริ่มต้น ${baht(rows[0].price)} บาท ผ่อนประมาณ ${baht(pay(rows[0].price, ft.defaultDown))} บาทต่อเดือน (ดาวน์ ${ft.defaultDown}% ${ft.defaultTerm} งวด)` : ''}
-            {end ? ` ข้อเสนอปัจจุบันใช้ได้ถึงวันที่ ${end}` : ''} ใช้ได้ทั้ง {branches.length} สาขาในกรุงเทพฯ
+            {end ? ` ข้อเสนอปัจจุบันใช้ได้ถึงวันที่ ${end}` : extendedExpoPromo(promotions) ? ` ${EXPO_EXTENDED_LABEL}` : ''} ใช้ได้ทั้ง {branches.length} สาขาในกรุงเทพฯ
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
             <Link className="btn btn-red" href={`/test-drive?model=${encodeURIComponent(m.name)}`}><Icon name="wheel" size={18} color="#fff" />นัดทดลองขับ {m.name}</Link>
