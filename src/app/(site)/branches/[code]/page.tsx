@@ -133,7 +133,7 @@ export default async function BranchPage({ params }: { params: Promise<{ code: s
         ) : null}
 
         {b.team && b.team.length > 0 ? (
-          <section className="section">
+          <section className="section" data-dept="sales">
             <div className="sec-head"><div><h2>ทีมขายประจำสาขา</h2></div></div>
             <div className="grid-3">
               {b.team.map((t, i) => (
