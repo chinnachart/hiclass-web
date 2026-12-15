@@ -21,6 +21,12 @@ import { PageContent } from './globals/PageContent'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
+// https://<ref>.supabase.co/storage/v1/s3 → https://<ref>.supabase.co/storage/v1/object/public/<bucket>
+const MEDIA_PUBLIC_BASE =
+  process.env.S3_ENDPOINT && process.env.S3_BUCKET && /\/storage\/v1\/s3\/?$/.test(process.env.S3_ENDPOINT)
+    ? `${process.env.S3_ENDPOINT.replace(/\/s3\/?$/, '/object/public')}/${process.env.S3_BUCKET}`
+    : ''
+
 export default buildConfig({
   admin: {
     user: Users.slug,
@@ -89,7 +95,17 @@ export default buildConfig({
     // แล้วหลังบ้านบน production จะจอขาวเพราะหาคอมโพเนนต์ไม่เจอ
     s3Storage({
       enabled: Boolean(process.env.S3_BUCKET),
-      collections: { media: true },
+      // รูปชี้ไปที่ public URL ของ Supabase Storage ตรงๆ (bucket media เปิด public)
+      // ไม่ต้องผ่าน /api/media/file ที่ต้องปลุก function ทุกครั้ง และเลี่ยง error ของ /_next/image
+      // ลิงก์เก่า /api/media/file/... ยังใช้ได้ เพราะไม่ได้ปิด static handler
+      collections: {
+        media: MEDIA_PUBLIC_BASE
+          ? {
+              generateFileURL: ({ filename, prefix }) =>
+                `${MEDIA_PUBLIC_BASE}/${prefix ? `${prefix}/` : ''}${encodeURIComponent(filename)}`,
+            }
+          : true,
+      },
       bucket: process.env.S3_BUCKET || '',
       config: {
         endpoint: process.env.S3_ENDPOINT,

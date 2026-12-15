@@ -10,6 +10,8 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
     // Plesk ไม่มี CDN แปลงภาพให้ — ให้ Next แปลงเองแล้วแคชไว้
     minimumCacheTTL: 2678400,
+    // รูปจาก Supabase Storage (bucket media) ที่ payload.config ส่ง URL ตรงมาให้
+    remotePatterns: [{ protocol: 'https', hostname: '**.supabase.co', pathname: '/storage/v1/object/public/**' }],
   },
   serverExternalPackages: ['sharp'],
 
