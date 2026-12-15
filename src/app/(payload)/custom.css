@@ -94,6 +94,8 @@ h1, h2, h3 { font-family: 'Kanit', 'Noto Sans Thai', sans-serif; }
 .hc-input--num { font-family: 'Kanit', sans-serif; font-weight: 500; }
 .hc-tr--dirty .hc-input { border-color: var(--hc-red); }
 @media (max-width: 1000px) { .hc-tr, .hc-tr--rental { grid-template-columns: 1fr 1fr; } .hc-tr--head { display: none; } }
+/* จอแคบซ่อนหัวตาราง จึงแปะชื่อช่องไว้เหนือแต่ละช่องแทน ไม่งั้นดูไม่ออกว่าช่องไหนคือราคา ระยะทาง หรือค่าเช่า (15 ธ.ค. 2026) */
+@media (max-width: 1000px) { .hc-tr > span[data-label]::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 600; color: var(--hc-mute); margin-bottom: 4px; } }
 
 /* ---------- ตัวอย่างโปรโมชั่น ---------- */
 .hc-preview { padding: 14px; background: #fff; border: 1px solid var(--hc-line); border-radius: 14px; }

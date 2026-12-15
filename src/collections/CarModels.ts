@@ -129,7 +129,7 @@ export const CarModels: CollectionConfig = {
       labels: { singular: 'สี', plural: 'สี' },
       admin: {
         description:
-          'zip #39 — คนค้น "atto 1 สี" / "atto 3 สีขาว" เยอะ ใส่ชื่อสีจริงตามโบรชัวร์ BYD แล้วหน้ารุ่นจะขึ้นชื่อสี + จุดสี + รูป (ถ้ามี) และ Google จะจับคำว่าสีได้ | ถ้าใส่ที่นี่ ช่อง "จำนวนสีให้เลือก" ด้านบนจะไม่ถูกใช้',
+          'คนค้น "atto 1 สี" / "atto 3 สีขาว" เยอะ ใส่ชื่อสีจริงตามโบรชัวร์ BYD แล้วหน้ารุ่นจะขึ้นชื่อสี + จุดสี + รูป (ถ้ามี) และ Google จะจับคำว่าสีได้ | ถ้าใส่ที่นี่ ช่อง "จำนวนสีให้เลือก" ด้านบนจะไม่ถูกใช้',
       },
       fields: [
         {
@@ -243,7 +243,7 @@ export const CarModels: CollectionConfig = {
           type: 'checkbox',
           defaultValue: true,
           label: 'แสดงบนเว็บ',
-          admin: { width: '50%', description: 'เอาเครื่องหมายออก = ซ่อนรุ่นนี้จากเว็บโดยไม่ต้องลบ' },
+          admin: { width: '50%', description: 'เอาเครื่องหมายออก = ซ่อนรุ่นนี้จากเว็บโดยไม่ต้องลบ', components: { Cell: '@/components/admin/BoolCell#BoolCell' } },
         },
       ],
     },

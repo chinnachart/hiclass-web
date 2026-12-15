@@ -64,7 +64,10 @@ export default function HomePopup({ src, href, alt, width, height, imageId }: Pr
 
   if (!open || typeof document === 'undefined') return null
 
-  const external = /^https?:\/\//i.test(href)
+  // ลิงก์เต็มที่ชี้กลับมาเว็บเราเอง (เช่น https://hiclassevcar.com/test-drive) ให้เปิดในแท็บเดิม (15 ธ.ค. 2026)
+  const own = href.match(/^https?:\/\/(www\.)?hiclassevcar\.com(\/.*)?$/i)
+  const link = own ? own[2] || '/' : href
+  const external = /^https?:\/\//i.test(link)
 
   const img = (
     <Image
@@ -86,9 +89,9 @@ export default function HomePopup({ src, href, alt, width, height, imageId }: Pr
           <Icon name="x" size={20} />
         </button>
         {external ? (
-          <a href={href} target="_blank" rel="noopener noreferrer" onClick={close} className="pop-img">{img}</a>
+          <a href={link} target="_blank" rel="noopener noreferrer" onClick={close} className="pop-img">{img}</a>
         ) : (
-          <Link href={href} onClick={close} className="pop-img">{img}</Link>
+          <Link href={link} onClick={close} className="pop-img">{img}</Link>
         )}
       </div>
     </>,

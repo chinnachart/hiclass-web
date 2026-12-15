@@ -6,7 +6,7 @@ import { bkkTodayBounds, isPromoLiveToday } from './bkkDay'
  * ใช้ทั้งกล่องในหน้าแรกหลังบ้าน และตัวเลขแดงที่เมนูซ้าย จึงรวมไว้ที่เดียว
  * red = ลูกค้าเห็นของผิดอยู่ตอนนี้ | amber = ควรแก้ แต่เว็บยังใช้งานได้
  */
-export type AdminAlert = { level: 'red' | 'amber'; text: string; href: string; items?: string[] }
+export type AdminAlert = { level: 'red' | 'amber'; text: string; href: string; items?: string[]; total?: number }
 
 const DAY = 864e5
 const STALE_DAYS = 30
@@ -114,7 +114,7 @@ export async function getAdminAlerts(payload: Payload, now: Date = new Date()): 
   // ── คลังรูป ──
   const docs = media.docs as { filename?: string | null; alt?: string | null; width?: number | null }[]
   const small = docs.filter((d) => d.width && d.width < MIN_WIDTH)
-  if (small.length) out.push({ level: 'amber', text: `รูป ${small.length} รูปกว้างไม่ถึง ${MIN_WIDTH} px อาจแตกบนจอคอม`, href: '/admin/collections/media', items: small.slice(0, 8).map((d) => `${d.filename} (${d.width} px)`) })
+  if (small.length) out.push({ level: 'amber', text: `รูป ${small.length} รูปกว้างไม่ถึง ${MIN_WIDTH} px อาจแตกบนจอคอม`, href: '/admin/collections/media', items: small.slice(0, 8).map((d) => `${d.filename} (${d.width} px)`), total: small.length })
   const noAlt = docs.filter((d) => !d.alt || d.alt.trim() === autoAlt(d.filename))
   if (noAlt.length) out.push({ level: 'amber', text: `รูป ${noAlt.length} รูปยังไม่ได้เขียนคำอธิบายรูปเอง (ระบบเติมจากชื่อไฟล์ให้) Google จะเข้าใจรูปน้อยลง`, href: '/admin/collections/media' })
 

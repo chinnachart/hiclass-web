@@ -5,13 +5,35 @@ import { notFound } from 'next/navigation'
 import { getNewsBySlug, getNewsList, getSiteData } from '@/lib/data'
 import { isPromoExpired, relatedNews, modelsInNews } from '@/lib/newsLinks'
 import { NewsCard } from '@/components/Cards'
-import { RichText } from '@payloadcms/richtext-lexical/react'
+import { LinkJSXConverter, RichText, type JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import Icon from '@/components/Icons'
 import { mediaOf } from '@/components/CarImage'
 import { thDate } from '@/components/Cards'
 import Jsonld, { articleLd, breadcrumbLd } from '@/components/Jsonld'
 import type { Media, NewsItem } from '@/lib/types'
+
+
+// 15 ธ.ค. 2026: ลิงก์ในเนื้อข่าวที่เลือกจาก "ลิงก์ภายใน" (ชี้ไปข่าว/รุ่นรถ/โปรอื่นในเว็บ) ไม่ขึ้นเป็นลิงก์
+// เพราะ RichText ไม่รู้ว่าแต่ละคอลเลกชันอยู่ที่ URL ไหน จึงบอกให้ตรงนี้
+const INTERNAL_PATH: Record<string, string> = {
+  news: '/news',
+  'car-models': '/car-model',
+  promotions: '/promotion',
+  branches: '/branches',
+}
+const internalDocToHref = ({ linkNode }: { linkNode: { fields?: { doc?: { relationTo?: string; value?: unknown } | null } } }) => {
+  const doc = linkNode.fields?.doc
+  const base = (doc?.relationTo && INTERNAL_PATH[doc.relationTo]) || '/'
+  const v = doc?.value as { slug?: string; code?: string } | undefined
+  const key = v && typeof v === 'object' ? v.slug || v.code : undefined
+  if (doc?.relationTo === 'promotions') return base
+  return key ? `${base}/${key}` : base
+}
+const richConverters: JSXConvertersFunction = ({ defaultConverters }) => ({
+  ...defaultConverters,
+  ...LinkJSXConverter({ internalDocToHref }),
+})
 
 export const dynamic = 'force-dynamic'
 
@@ -81,7 +103,7 @@ export default async function NewsArticle({ params }: { params: Promise<{ slug: 
           <p style={{ fontSize: 17, lineHeight: 1.7 }}>{a.excerpt}</p>
           {a.content ? (
             <div className="rich" style={{ marginTop: 20, fontSize: 16, lineHeight: 1.8 }}>
-              <RichText data={a.content} />
+              <RichText data={a.content} converters={richConverters} />
             </div>
           ) : null}
 

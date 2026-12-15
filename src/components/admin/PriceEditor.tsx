@@ -143,7 +143,7 @@ export function PriceEditor({ rows, rate, downPercent, term }: { rows: PriceRow[
                 <Link href={`/admin/collections/car-models/${r.id}`}>{r.name}</Link>
                 <small>{r.tagline}{!r.hasImage ? ' | ยังไม่มีรูป' : ''}</small>
               </span>
-              <span>
+              <span data-label="ราคาเริ่มต้น (บาท)">
                 <input
                   className="hc-input hc-input--num"
                   inputMode="numeric"
@@ -152,7 +152,7 @@ export function PriceEditor({ rows, rate, downPercent, term }: { rows: PriceRow[
                   aria-label={`ราคา ${r.name}`}
                 />
               </span>
-              <span>
+              <span data-label="ระยะทาง/ชาร์จ (กม.)">
                 <input
                   className="hc-input hc-input--num"
                   inputMode="numeric"
@@ -163,16 +163,16 @@ export function PriceEditor({ rows, rate, downPercent, term }: { rows: PriceRow[
                 />
               </span>
               {showRental ? (
-                <span>
+                <span data-label="เช่า/วัน">
                   <input className="hc-input hc-input--num" inputMode="numeric" value={d.rentalDaily} placeholder="—" onChange={(e) => set(r.id, 'rentalDaily', e.target.value)} aria-label={`ค่าเช่ารายวัน ${r.name}`} />
                 </span>
               ) : null}
               {showRental ? (
-                <span>
+                <span data-label="เช่า/เดือน">
                   <input className="hc-input hc-input--num" inputMode="numeric" value={d.rentalMonthly} placeholder="—" onChange={(e) => set(r.id, 'rentalMonthly', e.target.value)} aria-label={`ค่าเช่ารายเดือน ${r.name}`} />
                 </span>
               ) : null}
-              <span className="hc-td-calc">
+              <span className="hc-td-calc" data-label="ค่างวดโดยประมาณ">
                 ≈ <strong>{fmt(perMonth)}</strong> ฿/เดือน
               </span>
               <span>

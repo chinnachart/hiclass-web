@@ -1,6 +1,6 @@
 import type { AdminViewServerProps } from 'payload'
 import { DefaultTemplate } from '@payloadcms/next/templates'
-import { Gutter } from '@payloadcms/ui'
+import { Gutter, SetStepNav } from '@payloadcms/ui'
 import { WpImport } from './WpImport'
 
 /** หน้า "ย้ายรูปจากเว็บเก่า" — /admin/wp-import */
@@ -19,6 +19,8 @@ export function WpImportView(props: AdminViewServerProps) {
       user={req.user ?? undefined}
       visibleEntities={visibleEntities}
     >
+      {/* breadcrumb บนแถบบน (เดิมว่าง เห็นแค่ หน้าแรก) */}
+      <SetStepNav nav={[{ label: 'ย้ายรูปจากเว็บเก่า' }]} />
       <Gutter className="hc-dash">
         <WpImport defaultDomain={process.env.WP_OLD_DOMAIN || 'hiclassevcar.com'} />
       </Gutter>

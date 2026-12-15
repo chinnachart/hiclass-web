@@ -6,6 +6,7 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { th } from '@payloadcms/translations/languages/th'
 import { en } from '@payloadcms/translations/languages/en'
+import { attachDatabasePool } from '@vercel/functions'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -37,9 +38,9 @@ export default buildConfig({
         // หน้าแรกหลังบ้านแบบ "วันนี้อยากทำอะไร" สำหรับทีมการตลาด
         dashboard: { Component: '@/components/admin/Dashboard#Dashboard' },
         // แก้ราคาทุกรุ่นในหน้าเดียว
-        prices: { Component: '@/components/admin/PricesView#PricesView', path: '/prices', exact: true },
+        prices: { Component: '@/components/admin/PricesView#PricesView', path: '/prices', exact: true, meta: { title: 'แก้ราคาทุกรุ่น' } },
         // ย้ายรูปจากเว็บ WordPress เก่าเข้าคลังรูป
-        wpImport: { Component: '@/components/admin/WpImportView#WpImportView', path: '/wp-import', exact: true },
+        wpImport: { Component: '@/components/admin/WpImportView#WpImportView', path: '/wp-import', exact: true, meta: { title: 'ย้ายรูปจากเว็บเก่า' } },
       },
     },
     // ไม่ต้องใช้รูปโปรไฟล์จากอินเทอร์เน็ต
@@ -65,11 +66,19 @@ export default buildConfig({
     // แบบ transaction mode (พอร์ต 6543) ไม่งั้นจะชน "max clients reached" ของ session mode
     pool: {
       connectionString: process.env.DATABASE_URI || '',
-      max: process.env.VERCEL ? 3 : 10,
-      idleTimeoutMillis: 10_000,
-      connectionTimeoutMillis: 10_000,
+      max: process.env.VERCEL ? 5 : 10,
+      // ปล่อยการเชื่อมต่อที่ว่างเร็วขึ้น ไม่ให้ค้างตอน Vercel พักฟังก์ชัน
+      idleTimeoutMillis: 5_000,
+      connectionTimeoutMillis: 15_000,
     },
   }),
+  // 15 ธ.ค. 2026: Vercel พักฟังก์ชันทันทีหลังส่งหน้าเว็บเสร็จ ระหว่างที่แคชกำลังดึงข้อมูลใหม่อยู่เบื้องหลัง
+  // ทำให้การเชื่อมต่อฐานข้อมูลค้างกลางทาง แล้ว error "Connection terminated" / "timeout" วันละหลายร้อยครั้ง
+  // attachDatabasePool บอก Vercel ให้รอจนปล่อยการเชื่อมต่อครบก่อนพักฟังก์ชัน (นอก Vercel ไม่มีผลอะไร)
+  onInit: (payload) => {
+    const pool = (payload.db as unknown as { pool?: Parameters<typeof attachDatabasePool>[0] }).pool
+    if (process.env.VERCEL && pool) attachDatabasePool(pool)
+  },
   upload: { limits: { fileSize: 20_000_000 } },
   plugins: [
     // เก็บรูปไว้บน Supabase Storage เมื่อ deploy ขึ้น Vercel (ซึ่งไม่มีดิสก์ถาวร)

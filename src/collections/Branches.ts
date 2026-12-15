@@ -113,7 +113,7 @@ export const Branches: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'sortOrder', type: 'number', defaultValue: 100, label: 'ลำดับการแสดง', admin: { width: '50%' } },
-        { name: 'published', type: 'checkbox', defaultValue: true, label: 'แสดงบนเว็บ', admin: { width: '50%' } },
+        { name: 'published', type: 'checkbox', defaultValue: true, label: 'แสดงบนเว็บ', admin: { width: '50%', components: { Cell: '@/components/admin/BoolCell#BoolCell' } } },
       ],
     },
   ],

@@ -39,7 +39,7 @@ export const Promotions: CollectionConfig = {
           name: 'featured',
           type: 'checkbox',
           label: 'ตั้งเป็นโปรฯ เด่น',
-          admin: { width: '50%', description: 'การ์ดจะใหญ่และมีพื้นหลังแดง — ควรเลือกแค่อันเดียว' },
+          admin: { width: '50%', description: 'การ์ดจะใหญ่และมีพื้นหลังแดง — ควรเลือกแค่อันเดียว', components: { Cell: '@/components/admin/BoolCell#BoolCell' } },
         },
       ],
     },

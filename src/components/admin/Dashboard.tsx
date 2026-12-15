@@ -96,7 +96,7 @@ export async function Dashboard(props: AdminViewServerProps) {
                   {a.items && a.items.length ? (
                     <div className="hc-note__items">
                       {a.items.slice(0, 6).join(' | ')}
-                      {a.items.length > 6 ? ` และอีก ${a.items.length - 6} รายการ` : ''}
+                      {(a.total ?? a.items.length) > 6 ? ` และอีก ${(a.total ?? a.items.length) - 6} รายการ` : ''}
                     </div>
                   ) : null}
                 </div>

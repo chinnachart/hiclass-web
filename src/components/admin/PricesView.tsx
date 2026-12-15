@@ -1,6 +1,6 @@
 import type { AdminViewServerProps } from 'payload'
 import { DefaultTemplate } from '@payloadcms/next/templates'
-import { Gutter } from '@payloadcms/ui'
+import { Gutter, SetStepNav } from '@payloadcms/ui'
 import { PriceEditor } from './PriceEditor'
 import { financeTable } from '@/lib/finance'
 
@@ -40,6 +40,8 @@ export async function PricesView(props: AdminViewServerProps) {
       user={req.user ?? undefined}
       visibleEntities={visibleEntities}
     >
+      {/* breadcrumb บนแถบบน (เดิมว่าง เห็นแค่ หน้าแรก) */}
+      <SetStepNav nav={[{ label: 'แก้ราคาทุกรุ่น' }]} />
       <Gutter className="hc-dash">
         <PriceEditor
           rows={rows}

@@ -85,7 +85,8 @@ export const Media: CollectionConfig = {
       // กล่องเตือนเมื่อเลือกไฟล์ใหญ่เกิน 4 MB (ไม่ได้เก็บข้อมูลอะไร)
       name: 'sizeGuard',
       type: 'ui',
-      admin: { components: { Field: '@/components/admin/UploadSizeGuard#UploadSizeGuard' } },
+      // disableListColumn: ไม่ให้ขึ้นเป็นคอลัมน์ "Size Guard" ว่างๆ ในหน้ารายการรูป
+      admin: { disableListColumn: true, components: { Field: '@/components/admin/UploadSizeGuard#UploadSizeGuard' } },
     },
   ],
 }
