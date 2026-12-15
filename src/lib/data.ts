@@ -1,10 +1,29 @@
 import { unstable_cache } from 'next/cache'
+import { waitUntil } from '@vercel/functions'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { bkkTodayBounds } from './bkkDay'
 import type { Branch, CarModel, Media, NewsItem, PageContent, Promotion, Review, SiteSettings } from './types'
 
 export const SITE_CACHE_TAG = 'site-content'
+
+/**
+ * 15 ธ.ค. 2026: แคชจะดึงข้อมูลใหม่เบื้องหลังหลังส่งหน้าเว็บให้ลูกค้าไปแล้ว
+ * บน Vercel ฟังก์ชันถูกพักทันทีเมื่อส่งหน้าเสร็จ การต่อฐานข้อมูลที่ยังไม่เสร็จจึงค้าง
+ * แล้วกลายเป็น error "Connection terminated due to connection timeout" วันละหลายร้อยครั้ง
+ * waitUntil บอก Vercel ให้รองานนี้เสร็จก่อนพักฟังก์ชัน (นอก Vercel ไม่มีผลอะไร)
+ */
+function keepAlive<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
+  return (...args: A): Promise<R> => {
+    const p = fn(...args)
+    try {
+      waitUntil(p.catch(() => undefined))
+    } catch {
+      // ไม่มี request context (เช่น ตอน build) ข้ามไปได้
+    }
+    return p
+  }
+}
 
 async function loadSiteData() {
   const payload = await getPayload({ config })
@@ -59,7 +78,7 @@ async function loadSiteData() {
  * ที่ทำแบบนี้เพราะไม่อยากให้ตอน build ต้องต่อฐานข้อมูล —
  * ทำให้ deploy บนโฮสต์ทั่วไป (เช่น Plesk) ง่ายและพังยากกว่ามาก
  */
-export const getSiteData = unstable_cache(loadSiteData, ['site-data'], {
+export const getSiteData = unstable_cache(keepAlive(loadSiteData), ['site-data'], {
   revalidate: 300,
   tags: [SITE_CACHE_TAG],
 })
@@ -74,7 +93,7 @@ async function loadPageContent() {
   return (doc || {}) as unknown as PageContent
 }
 
-export const getPageContent = unstable_cache(loadPageContent, ['page-content'], {
+export const getPageContent = unstable_cache(keepAlive(loadPageContent), ['page-content'], {
   revalidate: 300,
   tags: [SITE_CACHE_TAG],
 })
@@ -90,7 +109,7 @@ async function loadModelBySlug(slug: string) {
   })
   return (res.docs[0] as unknown as CarModel) || null
 }
-export const getModelBySlug = unstable_cache(loadModelBySlug, ['model-by-slug'], { revalidate: 300, tags: [SITE_CACHE_TAG] })
+export const getModelBySlug = unstable_cache(keepAlive(loadModelBySlug), ['model-by-slug'], { revalidate: 300, tags: [SITE_CACHE_TAG] })
 
 /** รายชื่อ slug ทั้งหมด สำหรับสร้างหน้าล่วงหน้าและ sitemap */
 async function loadAllModelSlugs() {
@@ -104,7 +123,7 @@ async function loadAllModelSlugs() {
   })
   return res.docs as unknown as { slug: string; updatedAt: string }[]
 }
-export const getAllModelSlugs = unstable_cache(loadAllModelSlugs, ['model-slugs'], { revalidate: 300, tags: [SITE_CACHE_TAG] })
+export const getAllModelSlugs = unstable_cache(keepAlive(loadAllModelSlugs), ['model-slugs'], { revalidate: 300, tags: [SITE_CACHE_TAG] })
 
 // --- โปรโมชั่นที่คาบเกี่ยวเดือนที่กำหนด (zip #40 — หน้า /promotion/2026-10) ---
 async function loadPromotionsInRange(startIso: string, endIso: string) {
@@ -123,7 +142,7 @@ async function loadPromotionsInRange(startIso: string, endIso: string) {
   })
   return res.docs as unknown as Promotion[]
 }
-export const getPromotionsInRange = unstable_cache(loadPromotionsInRange, ['promotions-in-range'], { revalidate: 300, tags: [SITE_CACHE_TAG] })
+export const getPromotionsInRange = unstable_cache(keepAlive(loadPromotionsInRange), ['promotions-in-range'], { revalidate: 300, tags: [SITE_CACHE_TAG] })
 
 // --- ข่าว (เฉพาะที่เผยแพร่แล้ว) ---
 async function loadNewsBySlug(slug: string) {
@@ -131,14 +150,14 @@ async function loadNewsBySlug(slug: string) {
   const res = await payload.find({ collection: 'news', where: { slug: { equals: slug }, _status: { equals: 'published' } }, limit: 1, depth: 1 })
   return res.docs[0] || null
 }
-export const getNewsBySlug = unstable_cache(loadNewsBySlug, ['news-by-slug'], { revalidate: 300, tags: [SITE_CACHE_TAG] })
+export const getNewsBySlug = unstable_cache(keepAlive(loadNewsBySlug), ['news-by-slug'], { revalidate: 300, tags: [SITE_CACHE_TAG] })
 
 async function loadNewsList(limit: number) {
   const payload = await getPayload({ config })
   const res = await payload.find({ collection: 'news', where: { _status: { equals: 'published' } }, sort: '-publishedAt', limit, depth: 1 }) // depth 1 = ได้ url รูปหน้าปก (zip #34)
   return res.docs
 }
-export const getNewsList = unstable_cache(loadNewsList, ['news-list'], { revalidate: 300, tags: [SITE_CACHE_TAG] })
+export const getNewsList = unstable_cache(keepAlive(loadNewsList), ['news-list'], { revalidate: 300, tags: [SITE_CACHE_TAG] })
 
 // --- รูปส่งมอบรถของลูกค้า (zip #27) ---
 // ดึงจากคลังรูปโดยตรง ทุกไฟล์ที่ชื่อขึ้นต้นด้วย delivery- จะขึ้นหน้าแกลเลอรีอัตโนมัติ
@@ -154,7 +173,7 @@ async function loadDeliveryPhotos(limit: number) {
   })
   return res.docs as unknown as Media[]
 }
-export const getDeliveryPhotos = unstable_cache(loadDeliveryPhotos, ['delivery-photos'], {
+export const getDeliveryPhotos = unstable_cache(keepAlive(loadDeliveryPhotos), ['delivery-photos'], {
   revalidate: 300,
   tags: [SITE_CACHE_TAG],
 })
@@ -172,4 +191,4 @@ async function loadReviews(limit: number) {
   })
   return res.docs as unknown as Review[]
 }
-export const getReviews = unstable_cache(loadReviews, ['reviews'], { revalidate: 300, tags: [SITE_CACHE_TAG] })
+export const getReviews = unstable_cache(keepAlive(loadReviews), ['reviews'], { revalidate: 300, tags: [SITE_CACHE_TAG] })
