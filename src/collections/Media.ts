@@ -1,12 +1,23 @@
 import path from 'path'
 import type { CollectionConfig } from 'payload'
 import { IMG } from '../lib/imageSpecs'
+import { safeFilename } from '../lib/safeFilename'
 
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'รูปภาพ', plural: 'คลังรูปภาพ' },
   admin: { group: 'เนื้อหาเว็บ', description: IMG.library },
   access: { read: () => true },
+  hooks: {
+    // ชื่อไฟล์ภาษาไทยอัปขึ้น Supabase Storage ไม่ได้ (InvalidKey) จึงเปลี่ยนเป็นชื่ออังกฤษก่อนบันทึก
+    beforeOperation: [
+      ({ req, operation }) => {
+        if ((operation === 'create' || operation === 'update') && req.file?.name) {
+          req.file.name = safeFilename(req.file.name)
+        }
+      },
+    ],
+  },
   upload: {
     // เก็บไฟล์ไว้นอกโฟลเดอร์โปรแกรม ตั้งค่าผ่าน MEDIA_DIR
     // สำคัญมากตอน deploy บน Plesk — ไม่งั้นรูปที่อัปโหลดจะหายทุกครั้งที่อัปเดตเว็บ
