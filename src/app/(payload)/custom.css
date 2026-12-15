@@ -72,6 +72,10 @@ h1, h2, h3 { font-family: 'Kanit', 'Noto Sans Thai', sans-serif; }
 .hc-note--amber { background: var(--hc-amber-soft); }
 .hc-note--green { background: var(--hc-green-soft); }
 .hc-note--gray { background: var(--hc-soft); color: var(--hc-mute); }
+.hc-note--red { background: var(--hc-red-soft); border-left: 3px solid var(--hc-red); }
+.hc-note__items { margin-top: 4px; font-size: 12px; color: var(--hc-mute); }
+.hc-navx__badge { margin-left: auto; min-width: 20px; padding: 1px 7px; border-radius: 999px; background: var(--hc-red); color: #fff; font-size: 11px; font-weight: 700; text-align: center; }
+.hc-upguard { margin: 4px 0 16px; padding: 12px; border-radius: 10px; font-size: 13px; line-height: 1.6; background: var(--hc-red-soft); border-left: 3px solid var(--hc-red); color: var(--hc-ink); }
 
 /* ---------- ตารางแก้ราคา ---------- */
 .hc-table { background: #fff; border: 1px solid var(--hc-line); border-radius: 16px; overflow: hidden; }
@@ -166,6 +170,7 @@ h1, h2, h3 { font-family: 'Kanit', 'Noto Sans Thai', sans-serif; }
 .hc-note,
 .hc-note--amber,
 .hc-note--green,
+.hc-note--red,
 .hc-wp__item,
 .hc-wp__err,
 .hc-wp__bar,

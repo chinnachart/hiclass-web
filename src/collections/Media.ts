@@ -9,6 +9,21 @@ export const Media: CollectionConfig = {
   admin: { group: 'เนื้อหาเว็บ', description: IMG.library },
   access: { read: () => true },
   hooks: {
+    // อัปไม่ผ่านเดิมขึ้นแค่ "Something went wrong" ทีมไม่รู้ต้องแก้อะไร จึงแปลงเป็นข้อความไทยที่บอกวิธีแก้
+    afterError: [
+      ({ error, result }) => {
+        const msg = `${error?.name || ''} ${error?.message || ''}`
+        let th = ''
+        if (/InvalidKey|Invalid key/i.test(msg)) th = 'ชื่อไฟล์มีตัวอักษรที่ระบบเก็บรูปไม่รับ ให้เปลี่ยนชื่อไฟล์เป็นภาษาอังกฤษแล้วอัปใหม่'
+        else if (/too large|file size|FileTooLarge|LIMIT_FILE_SIZE|413/i.test(msg)) th = 'ไฟล์ใหญ่เกิน 4 MB ให้ย่อรูปหรือบันทึกเป็น JPG ก่อนแล้วอัปใหม่'
+        else if (/timeout|ECONNRESET|connect/i.test(msg)) th = 'ระบบเชื่อมต่อฐานข้อมูลไม่ทัน ให้รอสักครู่แล้วกดบันทึกอีกครั้ง'
+        else if (!result?.errors?.length || /Something went wrong/i.test(String(result.errors[0]?.message))) {
+          const t = new Date(Date.now() + 7 * 3600e3).toISOString().slice(11, 16)
+          th = `อัปโหลดไม่สำเร็จ ลองกดบันทึกอีกครั้ง ถ้ายังไม่ผ่าน ให้แคปหน้าจอนี้ส่งผู้ดูแลเว็บ (เวลา ${t} น.)`
+        }
+        if (th) return { response: { errors: [{ message: th }] } }
+      },
+    ],
     // ชื่อไฟล์ภาษาไทยอัปขึ้น Supabase Storage ไม่ได้ (InvalidKey) จึงเปลี่ยนเป็นชื่ออังกฤษก่อนบันทึก
     beforeOperation: [
       ({ req, operation }) => {
@@ -65,6 +80,12 @@ export const Media: CollectionConfig = {
           },
         ],
       },
+    },
+    {
+      // กล่องเตือนเมื่อเลือกไฟล์ใหญ่เกิน 4 MB (ไม่ได้เก็บข้อมูลอะไร)
+      name: 'sizeGuard',
+      type: 'ui',
+      admin: { components: { Field: '@/components/admin/UploadSizeGuard#UploadSizeGuard' } },
     },
   ],
 }

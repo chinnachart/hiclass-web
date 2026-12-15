@@ -9,6 +9,7 @@ const PATHS: Record<string, string> = {
   plus: 'M12 5v14M5 12h14',
   check: 'M5 12l5 5L20 7',
   arrow: 'M5 12h14M13 6l6 6-6 6',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2z M10 21h4',
 }
 
 export function AdminIcon({ name, size = 18, color = 'currentColor' }: { name: string; size?: number; color?: string }) {

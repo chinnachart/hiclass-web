@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { AdminIcon as Ic } from './AdminIcons'
 import { IMG_TABLE } from '../../lib/imageSpecs'
 import { bkkTodayBounds, isPromoLiveToday } from '../../lib/bkkDay'
+import { getAdminAlerts } from '../../lib/adminAlerts'
 
 /**
  * หน้าแรกหลังบ้านสำหรับทีมการตลาด — "วันนี้อยากทำอะไร"
@@ -16,17 +17,14 @@ export async function Dashboard(props: AdminViewServerProps) {
   const now = new Date()
   const in7 = new Date(now.getTime() + 7 * 864e5).toISOString()
 
-  const [models, promos, mediaCount] = await Promise.all([
+  const [models, promos, mediaCount, alerts] = await Promise.all([
     payload.find({ collection: 'car-models', limit: 50, depth: 0, sort: 'sortOrder' }),
     payload.find({ collection: 'promotions', limit: 50, depth: 0, sort: 'sortOrder' }),
     payload.count({ collection: 'media' }),
+    getAdminAlerts(payload, now).catch(() => null),
   ])
 
-  const noImage = models.docs.filter((m) => !m.heroImage)
-  const promoNoImage = promos.docs.filter((p) => !p.image)
-  const unpublished = models.docs.filter((m) => !m.published)
   const live = promos.docs.filter((p) => isPromoLiveToday(p))
-  const expiringSoon = live.filter((p) => p.endDate && p.endDate <= in7)
   const expired = promos.docs.filter((p) => p.endDate && p.endDate < bkkTodayBounds().dayStartIso)
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || '/'
   const th = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) : '')
@@ -84,27 +82,26 @@ export async function Dashboard(props: AdminViewServerProps) {
           </div>
 
           <div className="hc-panel">
-            <div className="hc-panel__head"><h2>สิ่งที่ยังไม่เรียบร้อย</h2></div>
-            {noImage.length > 0 ? (
-              <div className="hc-note hc-note--amber">
-                <strong>{noImage.length} รุ่น</strong> ยังไม่มีรูปหลัก — เว็บแสดงเงารถแทน:{' '}
-                {noImage.slice(0, 4).map((m, i) => (
-                  <span key={m.id}>{i > 0 ? ', ' : ''}<Link href={`/admin/collections/car-models/${m.id}`}>{m.name}</Link></span>
-                ))}
-                {noImage.length > 4 ? ` และอีก ${noImage.length - 4} รุ่น` : ''}
-              </div>
+            <div className="hc-panel__head">
+              <h2>ต้องอัปเดต{alerts && alerts.length ? ` (${alerts.length})` : ''}</h2>
+            </div>
+            {alerts === null ? (
+              <div className="hc-note hc-note--amber">ตรวจรายการไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง</div>
+            ) : alerts.length === 0 ? (
+              <div className="hc-note hc-note--green">เรียบร้อยทุกอย่าง ไม่มีอะไรต้องอัปเดต</div>
             ) : (
-              <div className="hc-note hc-note--green">ทุกรุ่นมีรูปหลักแล้ว</div>
+              alerts.map((a, i) => (
+                <div key={i} className={`hc-note hc-note--${a.level}`}>
+                  <Link href={a.href}><strong>{a.text}</strong></Link>
+                  {a.items && a.items.length ? (
+                    <div className="hc-note__items">
+                      {a.items.slice(0, 6).join(' | ')}
+                      {a.items.length > 6 ? ` และอีก ${a.items.length - 6} รายการ` : ''}
+                    </div>
+                  ) : null}
+                </div>
+              ))
             )}
-            {expiringSoon.length > 0 ? (
-              <div className="hc-note hc-note--amber"><strong>{expiringSoon.length} โปร</strong> จะหมดอายุภายใน 7 วัน — ต่ออายุหรือปล่อยให้หายเอง</div>
-            ) : null}
-            {unpublished.length > 0 ? (
-              <div className="hc-note hc-note--amber"><strong>{unpublished.length} รุ่น</strong> ถูกซ่อนจากเว็บอยู่ (ไม่ได้ติ๊ก "แสดงบนเว็บ")</div>
-            ) : null}
-            {promoNoImage.length > 0 ? (
-              <div className="hc-note hc-note--amber"><strong>{promoNoImage.length} โปรโมชั่น</strong> ยังไม่ได้ใส่รูปประกอบ — การ์ดจะเป็นตัวหนังสือล้วน</div>
-            ) : null}
             <div className="hc-note hc-note--gray">รุ่นรถ {models.docs.length} | โปรโมชั่นทั้งหมด {promos.docs.length} | รูปในคลัง {mediaCount.totalDocs}</div>
             <a className="hc-btn hc-btn--ghost" href={siteUrl} target="_blank" rel="noopener noreferrer" style={{ marginTop: 6 }}>
               <Ic name="eye" size={14} /> เปิดดูเว็บจริง
@@ -130,7 +127,7 @@ export async function Dashboard(props: AdminViewServerProps) {
             ))}
           </div>
           <p className="hc-muted" style={{ marginTop: 10 }}>
-            กฎ 3 ข้อ: 1) กว้างอย่างน้อย 1600 px 2) ไฟล์ไม่เกิน 5 MB 3) วางรถ/ข้อความสำคัญไว้กลางภาพ
+            กฎ 3 ข้อ: 1) กว้างอย่างน้อย 1600 px 2) ไฟล์ไม่เกิน 4 MB (ใหญ่กว่านี้อัปไม่ผ่าน ให้บันทึกเป็น JPG ก่อน) 3) วางรถ/ข้อความสำคัญไว้กลางภาพ
             เพราะบนมือถือภาพจะถูกครอบจากกึ่งกลาง
           </p>
         </div>
