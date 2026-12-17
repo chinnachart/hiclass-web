@@ -41,7 +41,7 @@ export async function Dashboard(props: AdminViewServerProps) {
       <Gutter className="hc-dash">
         <div className="hc-dash__head">
           <div>
-            <h1 className="hc-dash__title">สวัสดี{user?.email ? ` คุณ${user.email.split('@')[0]}` : ''}</h1>
+            <h1 className="hc-dash__title">สวัสดี{user && 'email' in user && user.email ? ` คุณ${user.email.split('@')[0]}` : ''}</h1>
             <p className="hc-dash__sub">วันนี้อยากทำอะไร? ทุกอย่างที่แก้ที่นี่ขึ้นบนเว็บภายในไม่กี่วินาที</p>
           </div>
           <Link className="hc-btn hc-btn--red" href="/admin-evcar/collections/promotions/create">

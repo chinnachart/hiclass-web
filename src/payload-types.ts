@@ -64,6 +64,7 @@ export type SupportedTimezones =
 export interface Config {
   auth: {
     users: UserAuthOperations;
+    'payload-mcp-api-keys': PayloadMcpApiKeyAuthOperations;
   };
   blocks: {};
   collections: {
@@ -76,6 +77,7 @@ export interface Config {
     'smart-issues': SmartIssue;
     users: User;
     'totp-attempts': TotpAttempt;
+    'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -92,6 +94,7 @@ export interface Config {
     'smart-issues': SmartIssuesSelect<false> | SmartIssuesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'totp-attempts': TotpAttemptsSelect<false> | TotpAttemptsSelect<true>;
+    'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -113,13 +116,31 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User;
+  user: User | PayloadMcpApiKey;
   jobs: {
     tasks: unknown;
     workflows: unknown;
   };
 }
 export interface UserAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
+}
+export interface PayloadMcpApiKeyAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -606,6 +627,75 @@ export interface TotpAttempt {
   lockUntil?: string | null;
 }
 /**
+ * API keys control which collections, resources, tools, and prompts MCP clients can access
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys".
+ */
+export interface PayloadMcpApiKey {
+  id: number;
+  /**
+   * The user that the API key is associated with.
+   */
+  user: number | User;
+  /**
+   * A useful label for the API key.
+   */
+  label?: string | null;
+  /**
+   * The purpose of the API key.
+   */
+  description?: string | null;
+  news?: {
+    /**
+     * Allow clients to find news.
+     */
+    find?: boolean | null;
+  };
+  carModels?: {
+    /**
+     * Allow clients to find car-models.
+     */
+    find?: boolean | null;
+  };
+  promotions?: {
+    /**
+     * Allow clients to find promotions.
+     */
+    find?: boolean | null;
+  };
+  branches?: {
+    /**
+     * Allow clients to find branches.
+     */
+    find?: boolean | null;
+  };
+  media?: {
+    /**
+     * Allow clients to find media.
+     */
+    find?: boolean | null;
+  };
+  'payload-mcp-tool'?: {
+    /**
+     * บันทึกข่าวหรือบทความลงเว็บ hiclassevcar.com (หมวดข่าวสารและกิจกรรม)
+     * เขียนเนื้อหาเป็น Markdown ภาษาไทย (หัวข้อ ##, ตัวหนา, รายการ, ลิงก์) ระบบแปลงให้เอง
+     * ถ้า slug นี้มีอยู่แล้วจะเป็นการแก้ข่าวเดิม ถ้ายังไม่มีจะสร้างใหม่
+     * publish=false เก็บเป็นฉบับร่างให้คนตรวจก่อน | publish=true ขึ้นเว็บทันที
+     * กติกา: ราคาและสเปกต้องมาจากข้อมูลรุ่นรถบนเว็บ (car-models) หรือแหล่งที่ใส่ใน sources เท่านั้น ห้ามแต่งตัวเลขเอง
+     * ห้ามใช้เครื่องหมายจุดกลาง (U+00B7) ในข้อความ ให้ใช้ขีดตั้ง | หรือขึ้นบรรทัดใหม่แทน
+     * รูปหน้าปก: ใส่ coverImageId จากคลังรูป (media) ถ้ายังไม่มีรูป ให้ทีมอัปรูปในหลังบ้านแล้วค่อยใส่ทีหลัง
+     */
+    saveNewsArticle?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  collection: 'payload-mcp-api-keys';
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -660,12 +750,21 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
       } | null);
   globalSlug?: string | null;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'users';
+        value: number | User;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
+      };
   updatedAt: string;
   createdAt: string;
 }
@@ -675,10 +774,15 @@ export interface PayloadLockedDocument {
  */
 export interface PayloadPreference {
   id: number;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'users';
+        value: number | User;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
+      };
   key?: string | null;
   value?:
     | {
@@ -972,6 +1076,50 @@ export interface TotpAttemptsSelect<T extends boolean = true> {
   id?: T;
   attempts?: T;
   lockUntil?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys_select".
+ */
+export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
+  user?: T;
+  label?: T;
+  description?: T;
+  news?:
+    | T
+    | {
+        find?: T;
+      };
+  carModels?:
+    | T
+    | {
+        find?: T;
+      };
+  promotions?:
+    | T
+    | {
+        find?: T;
+      };
+  branches?:
+    | T
+    | {
+        find?: T;
+      };
+  media?:
+    | T
+    | {
+        find?: T;
+      };
+  'payload-mcp-tool'?:
+    | T
+    | {
+        saveNewsArticle?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

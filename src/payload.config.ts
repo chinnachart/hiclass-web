@@ -8,6 +8,7 @@ import { th } from '@payloadcms/translations/languages/th'
 import { en } from '@payloadcms/translations/languages/en'
 import { attachDatabasePool } from '@vercel/functions'
 import { payloadTotp } from 'payload-totp'
+import { mcpWriter } from './lib/mcpWriter'
 import type { CollectionConfig, GlobalConfig } from 'payload'
 
 import { Users } from './collections/Users'
@@ -129,6 +130,8 @@ export default buildConfig({
         },
       },
     }),
+    // 17 ธ.ค. 2026: ให้ทีมการตลาดเขียนข่าวผ่าน Claude Desktop (MCP ที่ /api/mcp ใช้กุญแจ API จากเมนู MCP ในหลังบ้าน)
+    mcpWriter(),
     // 17 ธ.ค. 2026: ยืนยันตัวตน 2 ชั้น ล็อกอินแล้วต้องใส่รหัส 6 หลักจากแอป Google Authenticator
     // ทุกคนต้องตั้งค่าครั้งแรก (forceSetup) | ต้องอยู่ท้ายสุดของรายการปลั๊กอินเสมอ
     // ทำโทรศัพท์หาย: ผู้ดูแลล้างค่า totp_secret ของคนนั้นใน cms.users แล้วให้ตั้งใหม่
