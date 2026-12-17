@@ -9,6 +9,8 @@ export const News: CollectionConfig = {
     group: 'เนื้อหาเว็บ',
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'publishedAt', '_status'],
+    // 17 ธ.ค. 2026: ปุ่ม Preview ในหน้าแก้ข่าว เปิดหน้าข่าวแบบร่างให้ทีมตรวจคำก่อนกดเผยแพร่ (เห็นเฉพาะคนที่ล็อกอินหลังบ้าน)
+    preview: (doc) => (doc?.slug ? `/news/${doc.slug}?preview=1` : null),
   },
   access: { read: () => true },
   hooks: {

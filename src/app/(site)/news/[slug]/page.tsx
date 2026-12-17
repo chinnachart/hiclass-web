@@ -2,6 +2,9 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { headers } from 'next/headers'
+import { getPayload } from 'payload'
+import config from '@payload-config'
 import { getNewsBySlug, getNewsList, getSiteData } from '@/lib/data'
 import { isPromoExpired, relatedNews, modelsInNews } from '@/lib/newsLinks'
 import { NewsCard } from '@/components/Cards'
@@ -43,10 +46,30 @@ async function getArticle(slug: string) {
   return ((await getNewsBySlug(slug)) as unknown as Article) || null
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+// 17 ธ.ค. 2026: ?preview=1 = ดูฉบับร่างล่าสุด เฉพาะคนที่ล็อกอินหลังบ้านอยู่ คนทั่วไปเห็นฉบับที่เผยแพร่แล้วเหมือนเดิม
+async function getDraftArticle(slug: string): Promise<Article | null> {
+  const payload = await getPayload({ config })
+  const { user } = await payload.auth({ headers: await headers() })
+  if (!user) return null
+  const res = await payload.find({ collection: 'news', where: { slug: { equals: slug } }, draft: true, limit: 1, depth: 1 })
+  return (res.docs[0] as unknown as Article) || null
+}
+
+type Search = { searchParams?: Promise<{ preview?: string }> }
+async function load(slug: string, sp: Search['searchParams']): Promise<{ a: Article | null; draft: boolean }> {
+  const q = sp ? await sp : {}
+  if (q.preview === '1') {
+    const d = await getDraftArticle(slug)
+    if (d) return { a: d, draft: true }
+  }
+  return { a: await getArticle(slug), draft: false }
+}
+
+export async function generateMetadata({ params, searchParams }: { params: Promise<{ slug: string }> } & Search): Promise<Metadata> {
   const { slug } = await params
-  const a = await getArticle(slug)
+  const { a, draft } = await load(slug, searchParams)
   if (!a) return { title: 'ไม่พบข่าว' }
+  if (draft) return { title: `[ร่าง] ${a.title}`, robots: { index: false, follow: false } }
   const cover = mediaOf(a.coverImage)
   const expired = isPromoExpired(a)
   return {
@@ -66,9 +89,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 }
 
-export default async function NewsArticle({ params }: { params: Promise<{ slug: string }> }) {
+export default async function NewsArticle({ params, searchParams }: { params: Promise<{ slug: string }> } & Search) {
   const { slug } = await params
-  const [a, allNews, site] = await Promise.all([getArticle(slug), getNewsList(60), getSiteData()])
+  const [{ a, draft }, allNews, site] = await Promise.all([load(slug, searchParams), getNewsList(60), getSiteData()])
   if (!a) notFound()
   const cover = mediaOf(a.coverImage)
   const expired = isPromoExpired(a)
@@ -79,6 +102,11 @@ export default async function NewsArticle({ params }: { params: Promise<{ slug: 
     <>
       <Jsonld data={articleLd({ title: a.title, slug: a.slug, excerpt: a.excerpt, publishedAt: a.publishedAt, updatedAt: a.updatedAt, imageUrl: cover?.url, sources: a.sources, models: mentioned })} />
       <Jsonld data={breadcrumbLd([{ name: 'ข่าวสารและกิจกรรม', path: '/news' }, { name: a.title, path: `/news/${a.slug}` }])} />
+      {draft ? (
+        <div role="note" style={{ background: '#fff3cd', color: '#664d03', padding: '10px 16px', textAlign: 'center', fontSize: 15 }}>
+          ตัวอย่างฉบับร่าง ยังไม่เผยแพร่ คนทั่วไปยังไม่เห็นหน้านี้ | ตรวจเสร็จแล้วกลับไปกด Publish ในหลังบ้าน
+        </div>
+      ) : null}
       <section className="page-head">
         <div className="container" style={{ maxWidth: 820 }}>
           <Link href="/news" className="sec-link" style={{ marginBottom: 10 }}><Icon name="back" size={16} />ข่าวทั้งหมด</Link>
