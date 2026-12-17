@@ -6,6 +6,7 @@ import Icon from '@/components/Icons'
 import ModelGrid from '@/components/ModelGrid'
 import PaymentCalculator from '@/components/PaymentCalculator'
 import { BranchRow, NewsCard, PromoGrid } from '@/components/Cards'
+import { allPrices } from '@/lib/localbiz'
 import Jsonld, { dealerLd, organizationLd, webSiteLd } from '@/components/Jsonld'
 import { AwardsStrip } from '@/components/Awards'
 import HomePopup from '@/components/HomePopup'
@@ -14,7 +15,7 @@ import ModelCarousel from '@/components/ModelCarousel'
 import ShowroomSlider from '@/components/ShowroomSlider'
 import { mediaOf } from '@/components/CarImage'
 import { SVC_PHOTO } from '@/lib/serviceMedia'
-import { getSiteData, getDeliveryPhotos, getReviews } from '@/lib/data'
+import { getSiteData, getDeliveryPhotos, getFeaturedReviews } from '@/lib/data'
 import { ReviewGrid } from '@/components/Reviews'
 import { sceneOf } from '@/lib/scenes'
 import { TIKTOK_URL } from '@/components/Footer'
@@ -53,7 +54,7 @@ export default async function HomePage() {
   const { models, branches, promotions, news, settings } = await getSiteData()
   const deliveryPhotos = await getDeliveryPhotos(8)
   // รีวิวที่อนุมัติแล้ว 6 อันล่าสุด — DB ล่ม/ยังไม่มีตาราง = ซ่อน section ไม่ให้หน้าแรกพัง (zip #35)
-  const reviews = await getReviews(6).catch(() => [])
+  const reviews = await getFeaturedReviews(6).catch(() => [])
   // Hero: การ์ดรถทุกรุ่น — รุ่นใน HERO_FIRST ขึ้นก่อน ที่เหลือตามลำดับในหลังบ้าน
   const heroModels = [...models].sort((a, b) => rank(a.slug) - rank(b.slug)).map((m) => {
     const img = mediaOf(m.heroImage)
@@ -91,7 +92,7 @@ export default async function HomePage() {
           imageId={popImg.id}
         />
       ) : null}
-      <Jsonld data={dealerLd(branches, models.map((m) => m.priceFrom))} />
+      <Jsonld data={dealerLd(branches, allPrices(models))} />
       <Jsonld data={organizationLd({ phone: settings.mainPhone, email: settings.contactEmail, sameAs: [settings.facebookUrl, settings.lineUrl, TIKTOK_URL, ...branches.flatMap((b) => [b.facebookUrl, b.instagramUrl, b.tiktokUrl, b.youtubeUrl])] })} />
       <Jsonld data={webSiteLd()} />
 

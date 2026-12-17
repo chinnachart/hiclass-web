@@ -51,6 +51,10 @@ export type Branch = {
   youtubeUrl?: string | null
   /** ภาพโชว์รูมจริงของสาขา (ต้องโหลดด้วย depth 1 ไม่งั้นได้มาเป็น id) */
   photos?: (Media | number)[] | null
+  /** วิธีเดินทาง ที่จอดรถ และ FAQ ของสาขา (audit 17 ธ.ค. 2026) — ทีมกรอกเองในหลังบ้าน */
+  directions?: string | null
+  parking?: string | null
+  faqs?: { question: string; answer: string }[] | null
 }
 
 export type FaqItem = { question: string; answer: string }
@@ -142,6 +146,8 @@ export type Review = {
   branch?: string | null
   message: string
   createdAt: string
+  /** false = ไม่โชว์หน้าแรก/หน้ารุ่น (ยังอยู่ที่ /reviews) */
+  featured?: boolean | null
 }
 
 export type SiteSettings = {

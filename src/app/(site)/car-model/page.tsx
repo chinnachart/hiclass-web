@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import ModelGrid from '@/components/ModelGrid'
+import { allPrices } from '@/lib/localbiz'
 import Jsonld, { dealerLd } from '@/components/Jsonld'
 import { getSiteData } from '@/lib/data'
 
@@ -15,7 +16,7 @@ export default async function CarModelIndex() {
   const { models, branches } = await getSiteData()
   return (
     <>
-      <Jsonld data={dealerLd(branches, models.map((m) => m.priceFrom))} />
+      <Jsonld data={dealerLd(branches, allPrices(models))} />
       <section className="page-head">
         <div className="container">
           <p className="kicker">Car Model</p>

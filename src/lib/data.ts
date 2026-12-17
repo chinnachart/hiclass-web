@@ -179,11 +179,14 @@ export const getDeliveryPhotos = unstable_cache(keepAlive(loadDeliveryPhotos), [
 })
 
 // --- รีวิวจากลูกค้า (zip #35) — เฉพาะที่แอดมินอนุมัติแล้ว ---
-async function loadReviews(limit: number) {
+async function loadReviews(limit: number, featuredOnly = false) {
   const payload = await getPayload({ config })
   const res = await payload.find({
     collection: 'reviews',
-    where: { status: { equals: 'approved' } },
+    // featuredOnly: หน้าแรกและหน้ารุ่นรถ โชว์เฉพาะรีวิวที่ไม่ได้เอาติ๊ก "โชว์หน้าแรก" ออก
+    where: featuredOnly
+      ? { and: [{ status: { equals: 'approved' } }, { featured: { not_equals: false } }] }
+      : { status: { equals: 'approved' } },
     sort: '-createdAt',
     limit,
     depth: 0,
@@ -191,4 +194,5 @@ async function loadReviews(limit: number) {
   })
   return res.docs as unknown as Review[]
 }
-export const getReviews = unstable_cache(keepAlive(loadReviews), ['reviews'], { revalidate: 300, tags: [SITE_CACHE_TAG] })
+export const getReviews = unstable_cache(keepAlive((limit: number) => loadReviews(limit)), ['reviews'], { revalidate: 300, tags: [SITE_CACHE_TAG] })
+export const getFeaturedReviews = unstable_cache(keepAlive((limit: number) => loadReviews(limit, true)), ['reviews-featured'], { revalidate: 300, tags: [SITE_CACHE_TAG] })

@@ -1,4 +1,5 @@
 import { revalidateTag } from 'next/cache'
+import { invalidateByTag } from '@vercel/functions'
 import { SITE_CACHE_TAG } from './data'
 import { pingIndexNow } from './indexnow'
 
@@ -8,6 +9,12 @@ export const revalidateSite = () => {
     revalidateTag(SITE_CACHE_TAG, { expire: 0 })
   } catch {
     // ระหว่างรันสคริปต์ seed จะไม่มี context ของ Next — ข้ามไปได้
+  }
+  // ล้างหน้า HTML ที่ CDN ของ Vercel เก็บไว้ (ตั้งใน next.config.mjs headers) | นอก Vercel ไม่มีผล
+  if (process.env.VERCEL) {
+    invalidateByTag(SITE_CACHE_TAG).catch(() => {
+      // ล้างไม่สำเร็จ หน้าเก่าจะหมดอายุเองภายใน 5 นาที ไม่ให้กระทบการบันทึกในหลังบ้าน
+    })
   }
 }
 

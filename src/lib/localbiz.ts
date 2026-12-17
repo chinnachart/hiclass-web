@@ -70,3 +70,19 @@ export function priceRangeOf(prices: number[]) {
   const fmt = (n: number) => `฿${n.toLocaleString('en-US')}`
   return `${fmt(Math.min(...valid))} - ${fmt(Math.max(...valid))}`
 }
+
+/**
+ * พิกัดโชว์รูม (จากหมุด Google Maps ของแต่ละสาขา 17 ธ.ค. 2026) ใช้ใน geo ของ AutoDealer
+ * สาขาใหม่ที่ยังไม่มีหมุดแบบมีพิกัด (เหม่งจ๋าย) ยังไม่ใส่ ดีกว่าใส่พิกัดเดา
+ */
+export const BRANCH_GEO: Record<string, { latitude: number; longitude: number }> = {
+  rama5: { latitude: 13.8212353, longitude: 100.4484019 },
+  bonmarche: { latitude: 13.8396605, longitude: 100.5501141 },
+  ratchada: { latitude: 13.7867652, longitude: 100.573608 },
+  kanchana: { latitude: 13.720495, longitude: 100.4063186 },
+  ladprao: { latitude: 13.8203466, longitude: 100.5594136 },
+}
+
+/** ราคาทุกตัวที่ใช้ทำช่วงราคา: ราคาเริ่มต้น + ราคารุ่นย่อยทุกตัว (ให้ปลายบนเป็นรุ่นท็อปจริง) */
+export const allPrices = (models: { priceFrom: number; variants?: { price: number }[] | null }[]) =>
+  models.flatMap((m) => [m.priceFrom, ...(m.variants || []).map((v) => v.price)])

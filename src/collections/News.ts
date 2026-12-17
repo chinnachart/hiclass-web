@@ -65,5 +65,24 @@ export const News: CollectionConfig = {
     { name: 'excerpt', type: 'textarea', required: true, label: 'สรุปสั้น', admin: { description: 'ข้อความที่ขึ้นบนการ์ดและใน Google' } },
     { name: 'coverImage', type: 'upload', relationTo: 'media', label: 'รูปหน้าปก', admin: { description: IMG.cover169 } },
     { name: 'content', type: 'richText', label: 'เนื้อหา' },
+    {
+      name: 'sources',
+      type: 'array',
+      label: 'แหล่งอ้างอิงสเปก/ตัวเลข',
+      labels: { singular: 'แหล่งอ้างอิง', plural: 'แหล่งอ้างอิง' },
+      admin: {
+        description: 'บทความที่มีสเปก ราคา หรือตัวเลข ใส่ที่มาจริง เช่น หน้ารุ่นบน byd.com/th หรือข่าวจาก BYD ประเทศไทย | ขึ้นท้ายบทความ และให้ Google/ChatGPT เห็นว่าตัวเลขมาจากไหน',
+        initCollapsed: true,
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'label', type: 'text', required: true, label: 'ชื่อแหล่ง', admin: { width: '40%' } },
+            { name: 'url', type: 'text', label: 'ลิงก์', admin: { width: '60%' } },
+          ],
+        },
+      ],
+    },
   ],
 }

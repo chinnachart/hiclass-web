@@ -53,6 +53,25 @@ export const Branches: CollectionConfig = {
     { name: 'mapUrl', type: 'text', label: 'ลิงก์ Google Maps', admin: { description: 'กดปุ่ม "แชร์" ใน Google Maps แล้ววางลิงก์ที่นี่' } },
     {
       type: 'collapsible',
+      label: 'การเดินทาง ที่จอดรถ และคำถามที่พบบ่อยของสาขา',
+      admin: { initCollapsed: true, description: 'ขึ้นบนหน้าสาขา และให้ Google / ChatGPT อ่านเป็นคำตอบได้ | เว้นว่างได้ ช่องไหนว่างจะไม่แสดง' },
+      fields: [
+        { name: 'directions', type: 'textarea', label: 'วิธีเดินทาง', admin: { description: 'เช่น อยู่ติดถนนราชพฤกษ์ ขาออก ก่อนถึงแยก… / BTS-MRT ที่ใกล้ที่สุด / จุดสังเกต' } },
+        { name: 'parking', type: 'textarea', label: 'ที่จอดรถ', admin: { description: 'เช่น จอดหน้าโชว์รูมได้ประมาณ 20 คัน มีที่ชาร์จ EV ให้ลูกค้า' } },
+        {
+          name: 'faqs',
+          type: 'array',
+          label: 'คำถามที่พบบ่อยของสาขา',
+          labels: { singular: 'คำถาม', plural: 'คำถาม' },
+          fields: [
+            { name: 'question', type: 'text', required: true, label: 'คำถาม' },
+            { name: 'answer', type: 'textarea', required: true, label: 'คำตอบ' },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'collapsible',
       label: 'ช่องทางโซเชียลของสาขานี้',
       admin: { description: 'ลูกค้ากดจากหน้าสาขาไปเพจของสาขานี้ได้ตรง ไม่ต้องผ่าน Linktree | เว้นว่างช่องไหน ปุ่มนั้นจะไม่ขึ้น' },
       fields: [

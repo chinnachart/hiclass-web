@@ -4,13 +4,13 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Icon from '@/components/Icons'
 import { mediaOf } from '@/components/CarImage'
-import { BranchCard } from '@/components/Cards'
+import { BranchCard, Faq } from '@/components/Cards'
 import ShowroomSlider from '@/components/ShowroomSlider'
 import { SERVICE_BRANCH_CODES } from '@/lib/serviceAppt'
 import { BRANCH_SERVICE_SLIDES } from '@/lib/serviceMedia'
 import { ModelCard } from '@/components/ModelGrid'
-import Jsonld, { SITE, breadcrumbLd } from '@/components/Jsonld'
-import { thaiAddressLd, openingHoursLd, priceRangeOf } from '@/lib/localbiz'
+import Jsonld, { SITE, breadcrumbLd, faqLd } from '@/components/Jsonld'
+import { thaiAddressLd, openingHoursLd, priceRangeOf, allPrices, BRANCH_GEO } from '@/lib/localbiz'
 import { getSiteData } from '@/lib/data'
 import type { Media } from '@/lib/types'
 
@@ -41,7 +41,11 @@ export default async function BranchPage({ params }: { params: Promise<{ code: s
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'AutoDealer',
+    '@id': `${SITE}/branches/${b.code}#dealer`,
     name: `BYD Hi-Class ${b.name}`,
+    // ผูกสาขากับบริษัทแม่ (Organization บนหน้าแรก) ให้ Google/AI รู้ว่าเป็นเครือเดียวกัน
+    parentOrganization: { '@id': `${SITE}/#organization` },
+    ...(BRANCH_GEO[b.code] ? { geo: { '@type': 'GeoCoordinates', ...BRANCH_GEO[b.code] } } : {}),
     telephone: b.phone,
     ...(settings.contactEmail ? { email: settings.contactEmail } : {}),
     url: `${SITE}/branches/${b.code}`,
@@ -51,7 +55,7 @@ export default async function BranchPage({ params }: { params: Promise<{ code: s
     ...(thaiAddressLd(b.address) ? { address: thaiAddressLd(b.address) } : {}),
     // Google ขอรูปกับช่วงราคากับธุรกิจที่มีหน้าร้าน — ไม่มีรูปสาขาก็ใช้รูปรถที่สาขานี้มีให้ลองขับ
     image: photos[0]?.url || mediaOf(models[0]?.heroImage)?.url || `${SITE}/opengraph-image.png`,
-    priceRange: priceRangeOf(models.map((x) => x.priceFrom)),
+    priceRange: priceRangeOf(allPrices(models)),
     ...(b.mapUrl ? { hasMap: b.mapUrl } : {}),
     // เพจโซเชียลของสาขา — ช่วยให้ Google ผูกโชว์รูมกับเพจจริงได้
     ...(() => {
@@ -61,9 +65,28 @@ export default async function BranchPage({ params }: { params: Promise<{ code: s
     brand: { '@type': 'Brand', name: 'BYD' },
   }
 
+  // คำถามของสาขา: ที่ตอบได้จากข้อมูลจริงในหลังบ้าน + ที่ทีมสาขากรอกเอง (audit 17 ธ.ค. 2026)
+  const isService = SERVICE_BRANCH_CODES.includes(b.code)
+  const branchFaq = [
+    ...(b.address
+      ? [{ question: `BYD Hi-Class ${b.name} อยู่ที่ไหน เดินทางยังไง`, answer: `โชว์รูม BYD Hi-Class สาขา${b.name} อยู่ที่ ${b.address.replace(/\s+/g, ' ')}${b.directions ? ` ${b.directions.replace(/\s+/g, ' ')}` : ''}${b.mapUrl ? ' กดดูเส้นทางบน Google Maps ได้จากหน้านี้' : ''}` }]
+      : []),
+    ...(b.parking ? [{ question: `สาขา${b.name} มีที่จอดรถไหม`, answer: b.parking.replace(/\s+/g, ' ') }] : []),
+    { question: `สาขา${b.name} เปิดกี่โมง`, answer: `เปิด ${b.openHours || 'ทุกวัน'} โทรสาขาโดยตรง ${b.phone}` },
+    { question: `ทดลองขับ BYD ที่สาขา${b.name} ได้ไหม`, answer: `ได้ ทดลองขับฟรีไม่มีข้อผูกมัด นัดล่วงหน้าทางหน้านัดทดลองขับหรือโทร ${b.phone} ทีมขายโทรยืนยันคิวในเวลาทำการ` },
+    {
+      question: `สาขา${b.name} มีศูนย์บริการไหม`,
+      answer: isService
+        ? `มี สาขา${b.name} เป็นทั้งโชว์รูมและศูนย์บริการ BYD เช็กระยะ ซ่อมสีและตัวถัง อะไหล่แท้ จองคิวเข้าศูนย์ได้ที่หน้าศูนย์บริการ`
+        : `สาขา${b.name} เป็นโชว์รูมขายรถ ถ้าจะเข้าศูนย์บริการ จองคิวที่สาขาที่มีศูนย์บริการได้ทางหน้าศูนย์บริการ`,
+    },
+    ...((b.faqs || []).filter((f) => f.question && f.answer).map((f) => ({ question: f.question, answer: f.answer }))),
+  ]
+
   return (
     <>
       <Jsonld data={ld} />
+      <Jsonld data={faqLd(branchFaq)} />
       <Jsonld data={breadcrumbLd([{ name: 'สาขาของเรา', path: '/branches' }, { name: `BYD Hi-Class ${b.name}`, path: `/branches/${b.code}` }])} />
       <section className="page-head">
         <div className="container">
@@ -95,8 +118,11 @@ export default async function BranchPage({ params }: { params: Promise<{ code: s
               <h3 style={{ fontSize: 17 }}>เวลาทำการ</h3>
               <p className="mute" style={{ marginTop: 6 }}>{b.openHours || 'เปิดทุกวัน'}</p>
               {b.address ? <><h3 style={{ fontSize: 17, marginTop: 16 }}>ที่อยู่</h3><p className="mute" style={{ marginTop: 6, whiteSpace: 'pre-line' }}>{b.address}</p></> : null}
+              {b.directions ? <><h3 style={{ fontSize: 17, marginTop: 16 }}>วิธีเดินทาง</h3><p className="mute" style={{ marginTop: 6, whiteSpace: 'pre-line' }}>{b.directions}</p></> : null}
+              {b.parking ? <><h3 style={{ fontSize: 17, marginTop: 16 }}>ที่จอดรถ</h3><p className="mute" style={{ marginTop: 6, whiteSpace: 'pre-line' }}>{b.parking}</p></> : null}
               {b.mapUrl ? (
-                <p style={{ marginTop: 16 }}>
+                <p style={{ marginTop: 16, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+                  <a className="more" href={b.mapUrl} target="_blank" rel="noopener noreferrer">นำทางด้วย Google Maps <Icon name="arrow" size={14} /></a>
                   <a className="more" href={b.mapUrl} target="_blank" rel="noopener noreferrer">ดูรีวิวสาขา{b.name}บน Google <Icon name="arrow" size={14} /></a>
                 </p>
               ) : null}
@@ -146,6 +172,11 @@ export default async function BranchPage({ params }: { params: Promise<{ code: s
             </div>
           </section>
         ) : null}
+
+        <section className="section">
+          <h2>คำถามที่พบบ่อย สาขา{b.name}</h2>
+          <Faq items={branchFaq} />
+        </section>
 
         <section className="section">
           <div className="sec-head">

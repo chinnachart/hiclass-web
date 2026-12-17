@@ -190,7 +190,7 @@ export interface CarModel {
       }[]
     | null;
   /**
-   * zip #39 — คนค้น "atto 1 สี" / "atto 3 สีขาว" เยอะ ใส่ชื่อสีจริงตามโบรชัวร์ BYD แล้วหน้ารุ่นจะขึ้นชื่อสี + จุดสี + รูป (ถ้ามี) และ Google จะจับคำว่าสีได้ | ถ้าใส่ที่นี่ ช่อง "จำนวนสีให้เลือก" ด้านบนจะไม่ถูกใช้
+   * คนค้น "atto 1 สี" / "atto 3 สีขาว" เยอะ ใส่ชื่อสีจริงตามโบรชัวร์ BYD แล้วหน้ารุ่นจะขึ้นชื่อสี + จุดสี + รูป (ถ้ามี) และ Google จะจับคำว่าสีได้ | ถ้าใส่ที่นี่ ช่อง "จำนวนสีให้เลือก" ด้านบนจะไม่ถูกใช้
    */
   colors?:
     | {
@@ -395,6 +395,21 @@ export interface Branch {
    */
   mapUrl?: string | null;
   /**
+   * เช่น อยู่ติดถนนราชพฤกษ์ ขาออก ก่อนถึงแยก… / BTS-MRT ที่ใกล้ที่สุด / จุดสังเกต
+   */
+  directions?: string | null;
+  /**
+   * เช่น จอดหน้าโชว์รูมได้ประมาณ 20 คัน มีที่ชาร์จ EV ให้ลูกค้า
+   */
+  parking?: string | null;
+  faqs?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * เช่น https://www.facebook.com/BYDHiclassLadprao
    */
   facebookUrl?: string | null;
@@ -479,6 +494,16 @@ export interface News {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * บทความที่มีสเปก ราคา หรือตัวเลข ใส่ที่มาจริง เช่น หน้ารุ่นบน byd.com/th หรือข่าวจาก BYD ประเทศไทย | ขึ้นท้ายบทความ และให้ Google/ChatGPT เห็นว่าตัวเลขมาจากไหน
+   */
+  sources?:
+    | {
+        label: string;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -492,6 +517,10 @@ export interface News {
 export interface Review {
   id: number;
   status: 'pending' | 'approved' | 'rejected';
+  /**
+   * เอาติ๊กออก = ยังอยู่ในหน้า /reviews ตามเดิม แต่ไม่ขึ้นหน้าแรกและหน้ารุ่นรถ (เช่น รีวิวที่ติเรื่องบริการ ซึ่งควรตอบและแก้ปัญหาก่อน)
+   */
+  featured?: boolean | null;
   name: string;
   model?: string | null;
   branch?: string | null;
@@ -756,6 +785,13 @@ export interface NewsSelect<T extends boolean = true> {
   excerpt?: T;
   coverImage?: T;
   content?: T;
+  sources?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -766,6 +802,7 @@ export interface NewsSelect<T extends boolean = true> {
  */
 export interface ReviewsSelect<T extends boolean = true> {
   status?: T;
+  featured?: T;
   name?: T;
   model?: T;
   branch?: T;
@@ -786,6 +823,15 @@ export interface BranchesSelect<T extends boolean = true> {
   address?: T;
   lineUrl?: T;
   mapUrl?: T;
+  directions?: T;
+  parking?: T;
+  faqs?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
   facebookUrl?: T;
   instagramUrl?: T;
   tiktokUrl?: T;

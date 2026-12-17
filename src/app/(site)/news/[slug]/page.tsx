@@ -37,7 +37,7 @@ const richConverters: JSXConvertersFunction = ({ defaultConverters }) => ({
 
 export const dynamic = 'force-dynamic'
 
-type Article = NewsItem & { coverImage?: Media | number | null; content?: SerializedEditorState | null; updatedAt?: string | null }
+type Article = NewsItem & { coverImage?: Media | number | null; content?: SerializedEditorState | null; updatedAt?: string | null; sources?: { label: string; url?: string | null }[] | null }
 
 async function getArticle(slug: string) {
   return ((await getNewsBySlug(slug)) as unknown as Article) || null
@@ -77,13 +77,19 @@ export default async function NewsArticle({ params }: { params: Promise<{ slug: 
   const related = relatedNews(allNews as unknown as NewsItem[], a)
   return (
     <>
-      <Jsonld data={articleLd({ title: a.title, slug: a.slug, excerpt: a.excerpt, publishedAt: a.publishedAt, updatedAt: a.updatedAt, imageUrl: cover?.url })} />
+      <Jsonld data={articleLd({ title: a.title, slug: a.slug, excerpt: a.excerpt, publishedAt: a.publishedAt, updatedAt: a.updatedAt, imageUrl: cover?.url, sources: a.sources, models: mentioned })} />
       <Jsonld data={breadcrumbLd([{ name: 'ข่าวสารและกิจกรรม', path: '/news' }, { name: a.title, path: `/news/${a.slug}` }])} />
       <section className="page-head">
         <div className="container" style={{ maxWidth: 820 }}>
           <Link href="/news" className="sec-link" style={{ marginBottom: 10 }}><Icon name="back" size={16} />ข่าวทั้งหมด</Link>
           <h1>{a.title}</h1>
-          <p className="lead">{thDate(a.publishedAt)}</p>
+          <p className="lead">
+            {thDate(a.publishedAt)}
+            <span style={{ display: 'block', fontSize: 14, opacity: 0.75, marginTop: 4 }}>
+              เขียนโดย ทีมงาน BYD Hi-Class EV Car
+              {a.updatedAt && thDate(a.updatedAt) !== thDate(a.publishedAt) ? ` | อัปเดตล่าสุด ${thDate(a.updatedAt)}` : ''}
+            </span>
+          </p>
         </div>
       </section>
       <main className="container" style={{ maxWidth: 820 }}>
@@ -104,6 +110,19 @@ export default async function NewsArticle({ params }: { params: Promise<{ slug: 
           {a.content ? (
             <div className="rich" style={{ marginTop: 20, fontSize: 16, lineHeight: 1.8 }}>
               <RichText data={a.content} converters={richConverters} />
+            </div>
+          ) : null}
+
+          {a.sources && a.sources.some((x) => x.label) ? (
+            <div style={{ marginTop: 24, fontSize: 14, opacity: 0.85 }}>
+              <b>แหล่งอ้างอิง</b>
+              <ul style={{ marginTop: 6, paddingLeft: 20 }}>
+                {a.sources.filter((x) => x.label).map((x, i) => (
+                  <li key={i}>
+                    {x.url ? <a href={x.url} target="_blank" rel="noopener noreferrer">{x.label}</a> : x.label}
+                  </li>
+                ))}
+              </ul>
             </div>
           ) : null}
 

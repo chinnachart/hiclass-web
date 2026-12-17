@@ -2,8 +2,10 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Icon from '@/components/Icons'
 import { Faq } from '@/components/Cards'
-import Jsonld, { breadcrumbLd } from '@/components/Jsonld'
+import Jsonld, { breadcrumbLd, faqLd } from '@/components/Jsonld'
 import { getPageContent, getSiteData } from '@/lib/data'
+import { financeTable } from '@/lib/finance'
+import { baht } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,11 +18,48 @@ export const metadata: Metadata = {
 
 /**
  * หน้ารวมคำถาม — ดึงชุดเดียวกับหน้าบริการ/เทิร์นรถ/เช่ารถจากหลังบ้าน (แก้ที่เดียวเปลี่ยนทั้งสองหน้า)
- * ไม่ใส่ FAQPage schema ซ้ำ เพราะหน้าต้นทางใส่ไว้แล้ว — Google ให้มี schema คำถามเดียวกันแค่หน้าเดียว
+ * FAQPage schema ใส่เฉพาะคำถามที่มีหน้านี้หน้าเดียว (ซื้อรถ/ค่างวด/ค่าเช่า) ชุดที่หน้าต้นทางใส่ไว้แล้วไม่ใส่ซ้ำ
+ * คำตอบค่างวดและค่าเช่าคำนวณจากราคาและตารางดอกเบี้ยในหลังบ้าน ตัวเลขจึงตรงกับหน้า /price และ /rental เสมอ (audit 17 ธ.ค. 2026)
  */
 export default async function FaqPage() {
-  const [{ branches }, pc] = await Promise.all([getSiteData(), getPageContent()])
+  const [{ branches, models, settings }, pc] = await Promise.all([getSiteData(), getPageContent()])
   const names = branches.map((b) => b.name).join(' ')
+
+  const fin = financeTable(settings)
+  const priced = models.filter((m) => m.priceFrom > 0).sort((a, b) => a.priceFrom - b.priceFrom)
+  const payOf = (price: number) => fin.pay(price, fin.defaultDown, fin.defaultTerm)
+  const sample = [priced[0], priced[Math.floor(priced.length / 2)], priced[priced.length - 1]].filter(
+    (m, i, arr) => m && arr.findIndex((x) => x?.id === m.id) === i,
+  )
+  const payAnswer = sample.length
+    ? `ตัวอย่างค่างวด ดาวน์ ${fin.defaultDown}% ผ่อน ${fin.defaultTerm} งวด: ` +
+      sample
+        .map((m) => {
+          const p = payOf(m.priceFrom)
+          return `BYD ${m.name} ราคา ${baht(m.priceFrom)} บาท ดาวน์ ${baht(p.down)} บาท ผ่อนประมาณ ${baht(p.perMonth)} บาทต่อเดือน (ดอกเบี้ย ${p.rate}% ต่อปี)`
+        })
+        .join(' | ') +
+      ` ตัวเลขเป็นค่าประมาณจากราคาเริ่มต้น ปรับดาวน์ ${Math.min(...fin.downs)}–${Math.max(...fin.downs)}% และ 48–84 งวดได้เองที่หน้าตารางผ่อน ดอกเบี้ยจริงขึ้นกับไฟแนนซ์ที่อนุมัติ`
+    : 'ขึ้นอยู่กับรุ่น เงินดาวน์ และจำนวนงวด ดูค่างวดทุกรุ่นได้ทันทีที่หน้าตารางผ่อน ปรับดาวน์และงวดได้เอง'
+
+  const rentals = models.filter((m) => m.rentalAvailable && ((m.rentalDaily || 0) > 0 || (m.rentalMonthly || 0) > 0))
+  const rentQa = rentals.length
+    ? {
+        question: 'เช่ารถ BYD ราคาวันละเท่าไหร่',
+        answer:
+          'ค่าเช่ารถ BYD ที่ Hi-Class: ' +
+          rentals
+            .map(
+              (m) =>
+                `BYD ${m.name}` +
+                ((m.rentalDaily || 0) > 0 ? ` วันละ ${baht(m.rentalDaily)} บาท` : '') +
+                ((m.rentalMonthly || 0) > 0 ? ` เดือนละ ${baht(m.rentalMonthly)} บาท` : ''),
+            )
+            .join(' | ') +
+          ' ราคาอาจเปลี่ยนตามช่วงเวลา ดูรถว่างและจองได้ที่หน้าเช่ารถ',
+        links: [{ href: '/rental', label: 'ดูราคาเช่าและจองรถ' }],
+      }
+    : null
 
   const buy = [
     {
@@ -29,11 +68,13 @@ export default async function FaqPage() {
     },
     {
       question: 'ผ่อน BYD เดือนละเท่าไหร่',
-      answer: 'ขึ้นอยู่กับรุ่น เงินดาวน์ และจำนวนงวด ดูค่างวดทุกรุ่นได้ทันทีที่หน้าตารางผ่อน ปรับดาวน์และงวดได้เอง',
+      answer: payAnswer,
+      links: [{ href: '/price', label: 'ตารางผ่อนทุกรุ่น' }],
     },
     {
       question: 'ยังเลือกรุ่นไม่ได้ ควรเริ่มจากตรงไหน',
       answer: 'ใช้หน้าเปรียบเทียบรุ่น เลือก 2–3 รุ่นมาเทียบราคา ค่างวด ระยะทางต่อการชาร์จ และสเปกหลักได้ในหน้าเดียว หรือนัดทดลองขับหลายรุ่นในวันเดียวกันที่สาขา',
+      links: [{ href: '/compare', label: 'เปรียบเทียบรุ่น' }, { href: '/price', label: 'ตารางผ่อน' }],
     },
   ]
 
@@ -41,12 +82,13 @@ export default async function FaqPage() {
     { id: 'buy', title: 'ซื้อรถและทดลองขับ', items: buy, more: { href: '/test-drive', label: 'นัดทดลองขับฟรี' } },
     { id: 'trade-in', title: 'เทิร์นรถเก่า', items: pc.tiFaq || [], more: { href: '/trade-in', label: 'ประเมินราคารถเทิร์น' } },
     { id: 'service', title: 'ศูนย์บริการและหลังการขาย', items: pc.svFaq || [], more: { href: '/service', label: 'นัดเข้าศูนย์บริการ' } },
-    { id: 'rental', title: 'เช่ารถ BYD', items: pc.rtFaq || [], more: { href: '/rental', label: 'ดูรถเช่า' } },
+    { id: 'rental', title: 'เช่ารถ BYD', items: [...(rentQa ? [rentQa] : []), ...(pc.rtFaq || [])], more: { href: '/rental', label: 'ดูรถเช่า' } },
   ].filter((g) => g.items.length > 0)
 
   return (
     <>
       <Jsonld data={breadcrumbLd([{ name: 'คำถามที่พบบ่อย', path: '/faq' }])} />
+      <Jsonld data={faqLd([...buy, ...(rentQa ? [rentQa] : [])].map(({ question, answer }) => ({ question, answer })))} />
       <section className="page-head">
         <div className="container">
           <p className="kicker"><Icon name="chat" size={14} />คำถามที่พบบ่อย</p>

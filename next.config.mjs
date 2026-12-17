@@ -15,6 +15,23 @@ const nextConfig = {
   },
   serverExternalPackages: ['sharp'],
 
+  // ความเร็วมือถือ (audit 17 ธ.ค. 2026): ทุกหน้าเป็น force-dynamic ทำให้ทุกครั้งที่มีคนเข้า ต้องรันฟังก์ชันใหม่ (x-vercel-cache: MISS ตลอด)
+  // แก้โดยให้ CDN ของ Vercel เก็บหน้า HTML ไว้ 5 นาที และส่งของเดิมระหว่างทำของใหม่ได้ 1 วัน (stale-while-revalidate)
+  // Vercel-CDN-Cache-Control มีผลกับ CDN ของ Vercel อย่างเดียว เบราว์เซอร์ยังไม่เก็บ (Cache-Control เดิมของ Next ไม่เปลี่ยน)
+  // แก้เนื้อหาในหลังบ้าน → revalidateSite() สั่ง invalidateByTag('site-content') หน้าใหม่ขึ้นทันทีที่มีคนเข้าครั้งถัดไป
+  // ไม่แคช: หลังบ้าน /api หน้าผลลัพธ์รายคน และเครื่องมือภายใน
+  async headers() {
+    return [
+      {
+        source: '/:path((?!admin|api|_next|ai-course/results|smart-report|gen-card|outing-2570).*)',
+        headers: [
+          { key: 'Vercel-CDN-Cache-Control', value: 'max-age=300, stale-while-revalidate=86400' },
+          { key: 'Vercel-Cache-Tag', value: 'site-content' },
+        ],
+      },
+    ]
+  },
+
   // 301 จาก URL ของ WordPress เดิม (hiclassevcar.com ก่อน 10 ก.ย. 2569) → หน้าใหม่
   // เรียงจากเจาะจง → กว้าง (Next ใช้กฎแรกที่แมตช์) · แหล่งที่มา: sitemap ของ Rank Math บนเว็บเก่า
   async redirects() {

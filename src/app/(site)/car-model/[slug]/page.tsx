@@ -10,7 +10,7 @@ import CallPicker from '@/components/CallPicker'
 import { BranchRow, Faq } from '@/components/Cards'
 import { ModelCard } from '@/components/ModelGrid'
 import Jsonld, { carLd, faqLd, breadcrumbLd } from '@/components/Jsonld'
-import { getSiteData, getModelBySlug, getNewsList, getReviews } from '@/lib/data'
+import { getSiteData, getModelBySlug, getNewsList, getFeaturedReviews } from '@/lib/data'
 import { newsForModel, newsMentionsModel } from '@/lib/newsLinks'
 import { NewsCard } from '@/components/Cards'
 import { ReviewGrid } from '@/components/Reviews'
@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ModelPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const [m, site, allNews, allReviews] = await Promise.all([getModelBySlug(slug), getSiteData(), getNewsList(60), getReviews(80).catch(() => [])])
+  const [m, site, allNews, allReviews] = await Promise.all([getModelBySlug(slug), getSiteData(), getNewsList(60), getFeaturedReviews(80).catch(() => [])])
   if (!m) notFound()
   const { models, branches, settings } = site
   // zip #40 — บทความที่พูดถึงรุ่นนี้ (ลิงก์ภายในให้ Google ตามไป index บทความ)

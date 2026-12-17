@@ -188,7 +188,8 @@ export function BranchCard({
 }
 
 /** คำถามที่พบบ่อย — ใช้ <details> ให้ Google อ่านได้และไม่ต้องใช้ JS */
-export function Faq({ items }: { items: { question: string; answer: string }[] }) {
+/** คำถาม-คำตอบ | link (ไม่บังคับ) = ลิงก์ต่อท้ายคำตอบ เช่น ไปหน้าตารางผ่อน ให้คนและ AI ตามไปดูตัวเลขเต็มได้ */
+export function Faq({ items }: { items: { question: string; answer: string; links?: { href: string; label: string }[] }[] }) {
   if (!items?.length) return null
   return (
     <div className="faq">
@@ -198,7 +199,16 @@ export function Faq({ items }: { items: { question: string; answer: string }[] }
             {f.question}
             <Icon name="chevd" size={18} />
           </summary>
-          <div className="ans">{f.answer}</div>
+          <div className="ans">
+            {f.answer}
+            {f.links && f.links.length > 0 ? (
+              <span style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 8 }}>
+                {f.links.map((l) => (
+                  <a key={l.href} className="more" href={l.href}>{l.label} <Icon name="arrow" size={14} /></a>
+                ))}
+              </span>
+            ) : null}
+          </div>
         </details>
       ))}
     </div>

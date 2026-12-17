@@ -12,7 +12,7 @@ export default function Jsonld({ data }: { data: Record<string, unknown> }) {
 }
 
 import { AWARD_NAMES } from '@/lib/awards'
-import { thaiAddressLd, priceRangeOf } from '@/lib/localbiz'
+import { thaiAddressLd, priceRangeOf, BRANCH_GEO } from '@/lib/localbiz'
 
 export const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://hiclassevcar.com'
 
@@ -22,6 +22,8 @@ export const dealerLd = (
 ) => ({
   '@context': 'https://schema.org',
   '@type': 'AutoDealer',
+  '@id': `${SITE}/#dealer`,
+  parentOrganization: { '@id': `${SITE}/#organization` },
   name: 'BYD Hi-Class EV Car',
   url: SITE,
   brand: { '@type': 'Brand', name: 'BYD' },
@@ -32,14 +34,22 @@ export const dealerLd = (
   priceRange: priceRangeOf(prices),
   department: branches.map((b) => ({
     '@type': 'AutoDealer',
+    '@id': `${SITE}/branches/${b.code}#dealer`,
     name: `BYD Hi-Class ${b.name}`,
     telephone: b.phone,
     url: `${SITE}/branches/${b.code}`,
+    parentOrganization: { '@id': `${SITE}/#organization` },
+    ...(BRANCH_GEO[b.code] ? { geo: { '@type': 'GeoCoordinates', ...BRANCH_GEO[b.code] } } : {}),
     image: `${SITE}/opengraph-image.png`,
     priceRange: priceRangeOf(prices),
     ...(thaiAddressLd(b.address) ? { address: thaiAddressLd(b.address) } : {}),
   })),
 })
+
+/** วันสุดท้ายที่ราคาบนเว็บยืนยันได้ (ราคาแคมเปญปลายปี) — Google ใช้ priceValidUntil ตัดสินว่าราคายังสดไหม */
+export const PRICE_VALID_UNTIL = '2026-12-31'
+
+const SELLER = { '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'BYD Hi-Class EV Car', url: SITE }
 
 export const carLd = (m: {
   name: string
@@ -49,30 +59,59 @@ export const carLd = (m: {
   rangeKm?: number | null
   powertrain?: 'ev' | 'phev' | null
   imageUrl?: string | null
-}) => ({
-  '@context': 'https://schema.org',
-  // Product คู่กับ Car: ให้ Google อ่านราคาเป็นสินค้าได้ (ผลค้นหาแบบมีราคา)
-  '@type': ['Product', 'Car'],
-  name: `BYD ${m.name}`,
-  description: `BYD ${m.name} ${m.tagline} ราคาเริ่มต้น ${m.priceFrom.toLocaleString('en-US')} บาท ที่ BYD Hi-Class EV Car`,
-  brand: { '@type': 'Brand', name: 'BYD' },
-  model: m.name,
-  bodyType: m.tagline,
-  url: `${SITE}/car-model/${m.slug}`,
-  ...(m.imageUrl ? { image: m.imageUrl.startsWith('http') ? m.imageUrl : `${SITE}${m.imageUrl}` } : {}),
-  ...(m.rangeKm && m.powertrain !== 'phev'
-    ? { vehicleRange: { '@type': 'QuantitativeValue', value: m.rangeKm, unitCode: 'KMT' } }
-    : {}),
-  offers: {
+  variants?: { name: string; price: number }[] | null
+}) => {
+  const url = `${SITE}/car-model/${m.slug}`
+  const trims = (m.variants || []).filter((v) => v.price > 0)
+  const offerOf = (price: number, name?: string) => ({
     '@type': 'Offer',
-    price: m.priceFrom,
+    ...(name ? { name: `BYD ${m.name} ${name}` } : {}),
+    price,
     priceCurrency: 'THB',
+    priceValidUntil: PRICE_VALID_UNTIL,
     availability: 'https://schema.org/InStock',
     itemCondition: 'https://schema.org/NewCondition',
-    url: `${SITE}/car-model/${m.slug}`,
-    seller: { '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'BYD Hi-Class EV Car', url: SITE },
-  },
-})
+    url,
+    seller: SELLER,
+  })
+  // มีหลายรุ่นย่อย → AggregateOffer (ช่วงราคา) + Offer ต่อรุ่นย่อย | รุ่นย่อยเดียว/ไม่มี → Offer เดียว
+  const offers =
+    trims.length > 1
+      ? {
+          '@type': 'AggregateOffer',
+          priceCurrency: 'THB',
+          lowPrice: Math.min(...trims.map((v) => v.price)),
+          highPrice: Math.max(...trims.map((v) => v.price)),
+          offerCount: trims.length,
+          priceValidUntil: PRICE_VALID_UNTIL,
+          availability: 'https://schema.org/InStock',
+          url,
+          seller: SELLER,
+          offers: trims.map((v) => offerOf(v.price, v.name)),
+        }
+      : offerOf(trims[0]?.price || m.priceFrom, trims[0]?.name)
+  return {
+    '@context': 'https://schema.org',
+    // Product คู่กับ Car: ให้ Google อ่านราคาเป็นสินค้าได้ (ผลค้นหาแบบมีราคา)
+    '@type': ['Product', 'Car'],
+    name: `BYD ${m.name}`,
+    description: `BYD ${m.name} ${m.tagline} ราคาเริ่มต้น ${m.priceFrom.toLocaleString('en-US')} บาท ที่ BYD Hi-Class EV Car`,
+    brand: { '@type': 'Brand', name: 'BYD' },
+    model: m.name,
+    bodyType: m.tagline,
+    url,
+    ...(m.imageUrl ? { image: m.imageUrl.startsWith('http') ? m.imageUrl : `${SITE}${m.imageUrl}` } : {}),
+    // vehicleRange ไม่ใช่ property ของ Car ใน schema.org → ใส่เป็น additionalProperty แทน (ผล audit 17 ธ.ค. 2026)
+    ...(m.rangeKm && m.powertrain !== 'phev'
+      ? {
+          additionalProperty: [
+            { '@type': 'PropertyValue', name: 'ระยะทางต่อการชาร์จ (NEDC/WLTP ตามที่ BYD ประกาศ)', value: m.rangeKm, unitCode: 'KMT', unitText: 'km' },
+          ],
+        }
+      : {}),
+    offers,
+  }
+}
 
 /** รายการรุ่นรถในหน้ารวม (เช่น /promotion) — ชี้ไปหน้ารุ่น ซึ่งมีข้อมูลสินค้าและราคาเต็มอยู่แล้ว */
 export const carListLd = (name: string, models: { name: string; slug: string }[]) => ({
@@ -145,16 +184,30 @@ export const articleLd = (a: {
   publishedAt?: string | null
   updatedAt?: string | null
   imageUrl?: string | null
-}) => ({
-  '@context': 'https://schema.org',
-  '@type': 'Article',
-  headline: a.title,
-  description: a.excerpt,
-  mainEntityOfPage: `${SITE}/news/${a.slug}`,
-  inLanguage: 'th-TH',
-  ...(a.imageUrl ? { image: a.imageUrl.startsWith('http') ? a.imageUrl : `${SITE}${a.imageUrl}` } : {}),
-  ...(a.publishedAt ? { datePublished: a.publishedAt } : {}),
-  ...(a.updatedAt || a.publishedAt ? { dateModified: a.updatedAt || a.publishedAt } : {}),
-  author: { '@type': 'Organization', name: 'BYD Hi-Class EV Car', url: SITE },
-  publisher: { '@id': `${SITE}/#organization` },
-})
+  /** แหล่งอ้างอิงสเปก/ตัวเลขที่ทีมใส่ในหลังบ้าน */
+  sources?: { label: string; url?: string | null }[] | null
+  /** รุ่นรถที่บทความพูดถึง → ชี้ไปหน้ารุ่นของเรา */
+  models?: { name: string; slug: string }[] | null
+}) => {
+  const cites = (a.sources || []).filter((x) => x.label)
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: a.title,
+    description: a.excerpt,
+    mainEntityOfPage: `${SITE}/news/${a.slug}`,
+    inLanguage: 'th-TH',
+    ...(a.imageUrl ? { image: a.imageUrl.startsWith('http') ? a.imageUrl : `${SITE}${a.imageUrl}` } : {}),
+    ...(a.publishedAt ? { datePublished: a.publishedAt } : {}),
+    ...(a.updatedAt || a.publishedAt ? { dateModified: a.updatedAt || a.publishedAt } : {}),
+    // ผู้เขียน = ทีมงานบริษัท ผูกกับ Organization @id เดียวกับหน้าแรก (ไม่สร้างชื่อคนขึ้นมาเอง)
+    author: { '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'ทีมงาน BYD Hi-Class EV Car', url: SITE },
+    publisher: { '@id': `${SITE}/#organization` },
+    ...(cites.length
+      ? { citation: cites.map((x) => (x.url ? { '@type': 'CreativeWork', name: x.label, url: x.url } : { '@type': 'CreativeWork', name: x.label })) }
+      : {}),
+    ...(a.models && a.models.length
+      ? { mentions: a.models.map((m) => ({ '@type': 'Car', name: `BYD ${m.name}`, url: `${SITE}/car-model/${m.slug}` })) }
+      : {}),
+  }
+}

@@ -42,6 +42,16 @@ export const Reviews: CollectionConfig = {
       ],
       admin: { position: 'sidebar' },
     },
+    {
+      name: 'featured',
+      type: 'checkbox',
+      label: 'โชว์หน้าแรกและหน้ารุ่นรถ',
+      defaultValue: true,
+      admin: {
+        position: 'sidebar',
+        description: 'เอาติ๊กออก = ยังอยู่ในหน้า /reviews ตามเดิม แต่ไม่ขึ้นหน้าแรกและหน้ารุ่นรถ (เช่น รีวิวที่ติเรื่องบริการ ซึ่งควรตอบและแก้ปัญหาก่อน)',
+      },
+    },
     { name: 'name', type: 'text', required: true, label: 'ชื่อลูกค้า (แสดงบนเว็บ)' },
     {
       type: 'row',
