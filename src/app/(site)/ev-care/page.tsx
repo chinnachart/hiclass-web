@@ -101,7 +101,7 @@ export default async function EvCarePage({ searchParams }: { searchParams: Promi
       <section className="page-head" style={{ background: NAVY, color: '#fff' }}>
         <div className="container">
           <p className="kicker" style={{ color: GOLD }}><Icon name="shield" size={14} color={GOLD} />โครงการประกันภัยรถยนต์ไฟฟ้า</p>
-          <h1 style={{ color: '#fff' }}>ต่อประกันรถ BYD กับ <span style={{ display: 'block', color: GOLD, fontSize: '0.62em', marginTop: 6 }}>Hi-Class EV Care</span></h1>
+          <h1 style={{ color: '#fff' }}>ต่อประกันรถ BYD <span style={{ display: 'block', color: GOLD, fontSize: '0.62em', marginTop: 6 }}>Hi-Class EV Care</span></h1>
           <p className="lead" style={{ color: 'rgba(255,255,255,.85)' }}>
             ต่อประกันรถ BYD ได้ทุกรุ่นผ่านโครงการ Hi-Class EV Care กรอกชื่อ เบอร์โทร และรุ่นรถในฟอร์มด้านล่าง เจ้าหน้าที่โครงการจะติดต่อกลับพร้อมใบเสนอราคา ฟรีและไม่มีข้อผูกมัด
           </p>
