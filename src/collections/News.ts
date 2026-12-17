@@ -12,7 +12,8 @@ export const News: CollectionConfig = {
     // 17 ธ.ค. 2026: ปุ่ม Preview ในหน้าแก้ข่าว เปิดหน้าข่าวแบบร่างให้ทีมตรวจคำก่อนกดเผยแพร่ (เห็นเฉพาะคนที่ล็อกอินหลังบ้าน)
     preview: (doc) => (doc?.slug ? `/news/${doc.slug}?preview=1` : null),
   },
-  access: { read: () => true },
+  // คนทั่วไปอ่านผ่าน API ได้เฉพาะข่าวที่เผยแพร่แล้ว ข่าวร่างเห็นเฉพาะคนที่ล็อกอินหลังบ้าน (เดิม /api/news เปิดข่าวร่างให้ทุกคนเห็น)
+  access: { read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }) },
   hooks: {
     afterChange: [revalidateAndPing((d) => ['/news', `/news/${d.slug}`])],
     afterDelete: [revalidateSite],
