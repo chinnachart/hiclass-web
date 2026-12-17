@@ -16,6 +16,7 @@ import * as migration_20261001_120000_add_news_promo_ends_at from './20261001_12
 import * as migration_20261119_120000_add_smart_issues from './20261119_120000_add_smart_issues';
 import * as migration_20261119_130000_add_smart_issue_position from './20261119_130000_add_smart_issue_position';
 import * as migration_20261217_120000_add_branch_visit_info from './20261217_120000_add_branch_visit_info';
+import * as migration_20261217_130000_news_versions_sources from './20261217_130000_news_versions_sources';
 
 export const migrations = [
   {
@@ -107,5 +108,10 @@ export const migrations = [
     up: migration_20261217_120000_add_branch_visit_info.up,
     down: migration_20261217_120000_add_branch_visit_info.down,
     name: '20261217_120000_add_branch_visit_info',
+  },
+  {
+    up: migration_20261217_130000_news_versions_sources.up,
+    down: migration_20261217_130000_news_versions_sources.down,
+    name: '20261217_130000_news_versions_sources',
   },
 ];
