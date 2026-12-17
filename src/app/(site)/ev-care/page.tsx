@@ -4,7 +4,7 @@ import Icon from '@/components/Icons'
 import Jsonld, { faqLd, breadcrumbLd, SITE } from '@/components/Jsonld'
 import EvCareForm from '@/components/EvCareForm'
 import { getSiteData } from '@/lib/data'
-import { EV_CARE } from '@/lib/evcare'
+import { EV_CARE, RENEW_FAQ } from '@/lib/evcare'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,11 +24,20 @@ const STEPS = [
   'ช่องทาง LINE ของโครงการ คือบัญชี LINE Official ตาม QR ในหน้านี้เท่านั้น',
 ]
 
+/** ขั้นตอนต่อประกัน (หัวข้อ "ต่อประกันรถ BYD ใน 4 ขั้นตอน") */
+const RENEW_STEPS = [
+  'กรอกฟอร์มด้านล่าง ใส่วันที่ประกันเดิมหมดอายุถ้าทราบ',
+  'เจ้าหน้าที่โทรกลับ โดยแนะนำตัวว่ามาจากโครงการ Hi-Class EV Care',
+  'รับใบเสนอราคาที่มีหัวเอกสาร โครงการ HI CLASS EV CARE และชื่อ ' + EV_CARE.partnerName + ' แล้วเทียบแผนได้ตามสบาย',
+  'ตกลงแผนที่เลือก ส่งเอกสาร และกำหนดวันเริ่มคุ้มครอง',
+]
+
 const FAQ = [
   {
     question: 'Hi-Class EV Care คืออะไร',
     answer: `Hi-Class EV Care คือโครงการประกันภัยรถยนต์ไฟฟ้าสำหรับลูกค้า BYD Hi-Class EV Car ให้บริการโดยพาร์ทเนอร์อย่างเป็นทางการของเรา ${EV_CARE.partnerName}`,
   },
+  ...RENEW_FAQ,
   {
     question: 'มีคนโทรมาแจ้งว่ามาจาก Hi-Class EV Care เรื่องต่อประกัน เป็นของ Hi-Class จริงไหม',
     answer: `จริง หากเจ้าหน้าที่แนะนำตัวว่ามาจากโครงการ Hi-Class EV Care และส่งใบเสนอราคาที่มีชื่อโครงการพร้อมชื่อ ${EV_CARE.partnerName} ท่านตรวจสอบได้จากหน้านี้ หรือเพิ่มเพื่อน LINE Official ของโครงการตาม QR ด้านบน`,
@@ -47,9 +56,9 @@ const FAQ = [
   },
 ]
 
-const PAGE_TITLE = 'ประกันรถยนต์ไฟฟ้า BYD | Hi-Class EV Care ขอใบเสนอราคาออนไลน์'
+const PAGE_TITLE = 'ต่อประกันรถ BYD และประกันรถยนต์ไฟฟ้า | Hi-Class EV Care ขอใบเสนอราคาฟรี'
 const PAGE_DESC =
-  'ประกันรถยนต์ไฟฟ้า BYD โดยโครงการ Hi-Class EV Care สำหรับลูกค้า BYD Hi-Class EV Car ให้บริการโดยพาร์ทเนอร์อย่างเป็นทางการ บริษัท โคโรเนท โบรกเกอร์ จำกัด กรอกฟอร์มขอใบเสนอราคาเบี้ยประกันได้ฟรี ไม่มีข้อผูกมัด'
+  'ต่อประกันรถ BYD ทุกรุ่นกับโครงการ Hi-Class EV Care ของ BYD Hi-Class EV Car ดูแลโดยพาร์ทเนอร์ บริษัท โคโรเนท โบรกเกอร์ จำกัด กรอกฟอร์มขอใบเสนอราคาเบี้ยประกันฟรี ไม่มีข้อผูกมัด รถที่ไม่ได้ออกจาก Hi-Class ก็ขอได้'
 const BANNER_ALT = 'Hi-Class EV Care และ Coronet ประกันภัยรถยนต์ไฟฟ้า ครบครัน มั่นใจทุกเส้นทาง'
 
 export const metadata: Metadata = {
@@ -65,7 +74,8 @@ export const metadata: Metadata = {
 const serviceLd = {
   '@context': 'https://schema.org',
   '@type': 'Service',
-  name: 'Hi-Class EV Care ประกันรถยนต์ไฟฟ้า BYD',
+  name: 'ต่อประกันรถ BYD และประกันรถยนต์ไฟฟ้า Hi-Class EV Care',
+  alternateName: ['ต่อประกันรถ BYD', 'ประกันรถ EV BYD'],
   serviceType: 'ประกันภัยรถยนต์ไฟฟ้า',
   description: PAGE_DESC,
   url: `${SITE}/ev-care`,
@@ -91,9 +101,9 @@ export default async function EvCarePage({ searchParams }: { searchParams: Promi
       <section className="page-head" style={{ background: NAVY, color: '#fff' }}>
         <div className="container">
           <p className="kicker" style={{ color: GOLD }}><Icon name="shield" size={14} color={GOLD} />โครงการประกันภัยรถยนต์ไฟฟ้า</p>
-          <h1 style={{ color: '#fff' }}>ประกันรถยนต์ไฟฟ้า BYD <span style={{ display: 'block', color: GOLD, fontSize: '0.62em', marginTop: 6 }}>Hi-Class EV Care</span></h1>
+          <h1 style={{ color: '#fff' }}>ต่อประกันรถ BYD กับ <span style={{ display: 'block', color: GOLD, fontSize: '0.62em', marginTop: 6 }}>Hi-Class EV Care</span></h1>
           <p className="lead" style={{ color: 'rgba(255,255,255,.85)' }}>
-            โครงการประกันภัยรถยนต์ไฟฟ้าสำหรับลูกค้า BYD Hi-Class EV Car ให้บริการโดยพาร์ทเนอร์อย่างเป็นทางการของเรา {EV_CARE.partnerName}
+            ต่อประกันรถ BYD ได้ทุกรุ่นผ่านโครงการ Hi-Class EV Care กรอกชื่อ เบอร์โทร และรุ่นรถในฟอร์มด้านล่าง เจ้าหน้าที่โครงการจะติดต่อกลับพร้อมใบเสนอราคา ฟรีและไม่มีข้อผูกมัด
           </p>
           <a className="btn btn-red" href="#quote" style={{ marginTop: 16, background: GOLD, color: NAVY }}>
             ขอใบเสนอราคาประกันภัย <Icon name="arrow" size={18} color={NAVY} />
@@ -159,6 +169,18 @@ export default async function EvCarePage({ searchParams }: { searchParams: Promi
               หากไม่แน่ใจว่าผู้ที่ติดต่อมาเป็นเจ้าหน้าที่โครงการจริงหรือไม่ กรอกฟอร์มด้านล่าง ทีมงาน Hi-Class EV Car จะประสานให้เจ้าหน้าที่โครงการติดต่อกลับโดยตรง
             </p>
           </div>
+        </section>
+
+        <section className="section" id="renew-steps">
+          <h2>ต่อประกันรถ BYD ใน 4 ขั้นตอน</h2>
+          <ol style={{ margin: '12px 0 0', paddingLeft: 0, listStyle: 'none', display: 'grid', gap: 10 }}>
+            {RENEW_STEPS.map((s, i) => (
+              <li key={s} className="card" style={{ padding: 16, display: 'flex', gap: 14, alignItems: 'flex-start', fontSize: 15, lineHeight: 1.55 }}>
+                <span style={{ width: 32, height: 32, borderRadius: 999, background: NAVY, color: GOLD, display: 'grid', placeItems: 'center', flexShrink: 0, fontWeight: 700 }}>{i + 1}</span>
+                <span style={{ paddingTop: 4 }}>{s}</span>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section className="section" id="quote" style={{ scrollMarginTop: 80 }}>

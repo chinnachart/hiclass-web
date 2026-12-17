@@ -78,10 +78,20 @@ export default async function FaqPage() {
     },
   ]
 
+  // หมวดประกันภัย: คำถามชุดเดียวกับหน้า /ev-care แบบย่อ ทุกข้อลิงก์ไป /ev-care (ไม่ใส่ใน FAQPage ของหน้านี้ ให้หน้า /ev-care เป็นหน้าหลัก)
+  const evLink = [{ href: '/ev-care', label: 'ขอใบเสนอราคาประกันฟรี' }]
+  const insurance = [
+    { question: 'ประกันรถ BYD ใกล้หมดอายุ ควรเริ่มต่อเมื่อไร', answer: 'ขอใบเสนอราคาก่อนวันหมดอายุราว 1 เดือน จะมีเวลาเทียบแผนและรถไม่ขาดประกัน', links: evLink },
+    { question: 'ต่อประกันรถ BYD แล้วต้องต่อ พ.ร.บ. ด้วยไหม', answer: 'พ.ร.บ. เป็นประกันภาคบังคับ แยกจากประกันภาคสมัครใจ ถามเจ้าหน้าที่โครงการได้ว่าทำพร้อมกันได้หรือไม่', links: evLink },
+    { question: 'ประกันรถยนต์ไฟฟ้าคุ้มครองแบตเตอรี่ไหม', answer: 'ขึ้นกับกรมธรรม์ ความเสียหายจากอุบัติเหตุเป็นเรื่องของประกัน ความบกพร่องจากการผลิตเป็นเรื่องของการรับประกันจาก BYD', links: evLink },
+    { question: 'เคลมแล้วซ่อมที่ศูนย์บริการ BYD ได้ไหม', answer: 'ขึ้นกับประเภทการซ่อมในกรมธรรม์ (ซ่อมศูนย์หรือซ่อมอู่) ต้องการซ่อมศูนย์ให้แจ้งตอนขอใบเสนอราคา', links: evLink },
+  ]
+
   const groups = [
     { id: 'buy', title: 'ซื้อรถและทดลองขับ', items: buy, more: { href: '/test-drive', label: 'นัดทดลองขับฟรี' } },
     { id: 'trade-in', title: 'เทิร์นรถเก่า', items: pc.tiFaq || [], more: { href: '/trade-in', label: 'ประเมินราคารถเทิร์น' } },
     { id: 'service', title: 'ศูนย์บริการและหลังการขาย', items: pc.svFaq || [], more: { href: '/service', label: 'นัดเข้าศูนย์บริการ' } },
+    { id: 'insurance', title: 'ประกันภัยรถยนต์', items: insurance, more: { href: '/ev-care', label: 'ต่อประกันรถ BYD กับ Hi-Class EV Care' } },
     { id: 'rental', title: 'เช่ารถ BYD', items: [...(rentQa ? [rentQa] : []), ...(pc.rtFaq || [])], more: { href: '/rental', label: 'ดูรถเช่า' } },
   ].filter((g) => g.items.length > 0)
 

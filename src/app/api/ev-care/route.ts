@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createInsuranceLead, EV_CARE_REPLY } from '@/lib/evcare'
+import { createInsuranceLead, EV_CARE_REPLY, EV_CARE_WANT, EV_CARE_PLAN } from '@/lib/evcare'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -45,6 +45,14 @@ export async function POST(req: Request) {
   const exp = str(body.insuranceExpiry, 10)
   const insuranceExpiry = /^\d{4}-\d{2}-\d{2}$/.test(exp) && !Number.isNaN(Date.parse(exp)) ? exp : null
 
+  // 2 ช่องเลือก (ไม่บังคับ) ต่อไว้หน้า note รับเฉพาะค่าที่มีในรายการ รวมแล้วไม่เกิน 800 ตัวอักษรเหมือนเดิม
+  const want = str(body.want, 40)
+  const plan = str(body.plan, 40)
+  const prefix =
+    ((EV_CARE_WANT as readonly string[]).includes(want) ? `ต้องการ: ${want} | ` : '') +
+    ((EV_CARE_PLAN as readonly string[]).includes(plan) ? `ประเภท: ${plan} | ` : '')
+  const note = (prefix + str(body.note, 800)).slice(0, 800).trim()
+
   const result = await createInsuranceLead({
     customerName,
     phone,
@@ -54,7 +62,7 @@ export async function POST(req: Request) {
     plate: str(body.plate, 30),
     insuranceExpiry,
     currentInsurer: str(body.currentInsurer, 80),
-    note: str(body.note, 800),
+    note,
     consentPartner: true,
     source: str(body.source, 300),
     ip,

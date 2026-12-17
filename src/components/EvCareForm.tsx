@@ -2,10 +2,11 @@
 
 import { useState } from 'react'
 import Icon from './Icons'
+import { EV_CARE_WANT, EV_CARE_PLAN } from '@/lib/evcareOptions'
 
 type Props = { models: string[]; partnerName: string; lineUrl: string; defaultModel?: string }
 
-/** ฟอร์มขอใบเสนอราคาประกันภัย Hi-Class EV Care → /api/ev-care → Cinco (แท็บลีดประกันภัย · admin เท่านั้น) */
+/** ฟอร์มขอใบเสนอราคาประกันภัย Hi-Class EV Care → /api/ev-care → Cinco (แท็บลีดประกันภัย admin เท่านั้น) */
 export default function EvCareForm({ models, partnerName, lineUrl, defaultModel }: Props) {
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
   const [message, setMessage] = useState('')
@@ -30,6 +31,8 @@ export default function EvCareForm({ models, partnerName, lineUrl, defaultModel 
           plate: fd.get('plate'),
           insuranceExpiry: fd.get('insuranceExpiry'),
           currentInsurer: fd.get('currentInsurer'),
+          want: fd.get('want'),
+          plan: fd.get('plan'),
           note: fd.get('note'),
           consent: fd.get('consent') === 'on',
           website: fd.get('website'),
@@ -104,6 +107,26 @@ export default function EvCareForm({ models, partnerName, lineUrl, defaultModel 
         <div className="field">
           <label htmlFor="ec-line">LINE ID (ถ้ามี)</label>
           <input id="ec-line" name="lineId" type="text" maxLength={60} placeholder="สะดวกให้ติดต่อทาง LINE" />
+        </div>
+      </div>
+      <div className="row">
+        <div className="field">
+          <label htmlFor="ec-want">ต้องการ (ถ้าเลือกได้)</label>
+          <select id="ec-want" name="want" defaultValue="">
+            <option value="">ไม่ระบุ</option>
+            {EV_CARE_WANT.map((v) => (
+              <option key={v} value={v}>{v}</option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="ec-plan">ประเภทที่สนใจ (ถ้าเลือกได้)</label>
+          <select id="ec-plan" name="plan" defaultValue="">
+            <option value="">ไม่ระบุ</option>
+            {EV_CARE_PLAN.map((v) => (
+              <option key={v} value={v}>{v}</option>
+            ))}
+          </select>
         </div>
       </div>
       <div className="field">
