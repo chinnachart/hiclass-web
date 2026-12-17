@@ -7,7 +7,8 @@ const nextConfig = {
   // Vercel จัดการ bundle เอง — standalone ใช้เฉพาะตอน build ไปวางบนเซิร์ฟเวอร์ของตัวเอง
   ...(process.env.VERCEL ? {} : { output: 'standalone', outputFileTracingRoot: process.cwd() }),
   images: {
-    formats: ['image/avif', 'image/webp'],
+    // 17 ธ.ค. 2026: เหลือ WebP อย่างเดียว (เดิม AVIF + WebP) ลดงานแปลงรูปของ Vercel ราวครึ่งหนึ่ง ประหยัดค่า Image Optimization
+    formats: ['image/webp'],
     // Plesk ไม่มี CDN แปลงภาพให้ — ให้ Next แปลงเองแล้วแคชไว้
     minimumCacheTTL: 2678400,
     // รูปจาก Supabase Storage (bucket media) ที่ payload.config ส่ง URL ตรงมาให้

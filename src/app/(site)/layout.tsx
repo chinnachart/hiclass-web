@@ -4,7 +4,6 @@ import Footer from '@/components/Footer'
 import MobileBar from '@/components/MobileBar'
 import CookieConsent from '@/components/CookieConsent'
 import Tracking from '@/components/Tracking'
-import { Analytics } from '@vercel/analytics/next'
 import { getSiteData } from '@/lib/data'
 // ฟอนต์เก็บในเว็บเราเอง (zip #22) — เดิมโหลดจาก Google Fonts ทำให้หน้าแรกค้างรอ CSS ภายนอก
 // zip #24: เหลือเฉพาะน้ำหนักที่เว็บใช้จริง Kanit 500/600 (หัวข้อ) · Noto Sans Thai 400/700 (เนื้อความ)
@@ -60,8 +59,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           adsLabelPhone={settings.adsLabelPhone}
           adsLabelLine={settings.adsLabelLine}
         />
-        {/* Vercel Web Analytics — ไม่ใช้คุกกี้ ไม่เก็บข้อมูลส่วนบุคคล จึงไม่ต้องรอผู้ใช้กดยอมรับ (ต่างจาก GA4) */}
-        <Analytics />
       </body>
     </html>
   )
