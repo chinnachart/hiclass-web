@@ -2,7 +2,7 @@ import type { ServerFunctionClient } from 'payload'
 import config from '@payload-config'
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
 import React from 'react'
-import { importMap } from './admin/importMap'
+import { importMap } from './admin-evcar/importMap'
 import '@payloadcms/next/css'
 import './custom.css'
 

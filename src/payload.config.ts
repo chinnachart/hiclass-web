@@ -7,6 +7,8 @@ import { s3Storage } from '@payloadcms/storage-s3'
 import { th } from '@payloadcms/translations/languages/th'
 import { en } from '@payloadcms/translations/languages/en'
 import { attachDatabasePool } from '@vercel/functions'
+import { payloadTotp } from 'payload-totp'
+import type { CollectionConfig, GlobalConfig } from 'payload'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -27,7 +29,17 @@ const MEDIA_PUBLIC_BASE =
     ? `${process.env.S3_ENDPOINT.replace(/\/s3\/?$/, '/object/public')}/${process.env.S3_BUCKET}`
     : ''
 
+// 17 ธ.ค. 2026: ปลั๊กอินรหัส 6 หลัก (Authenticator) ปิดการอ่านทุกคอลเลกชันถ้าไม่ได้ล็อกอิน
+// หน้าเว็บลูกค้าต้องอ่านรุ่นรถ ข่าว โปร รีวิว ฯลฯ ได้ตามเดิม เลยยกเว้นเฉพาะ "อ่าน" ให้ใช้สิทธิ์เดิมของคอลเลกชันนั้น
+// ส่วนแก้ไข/ลบ/สร้าง ยังต้องผ่านรหัส 6 หลักทุกครั้ง
+const keepPublicRead = <T extends CollectionConfig | GlobalConfig>(c: T): T => ({
+  ...c,
+  custom: { ...(c.custom || {}), totp: { ...((c.custom as any)?.totp || {}), disableAccessWrapper: { read: true } } },
+})
+
 export default buildConfig({
+  // 17 ธ.ค. 2026: ย้ายหลังบ้านจาก /admin เป็น /admin-evcar ให้เดายากขึ้น (/admin เดิมขึ้น 404)
+  routes: { admin: '/admin-evcar' },
   admin: {
     user: Users.slug,
     meta: {
@@ -60,8 +72,8 @@ export default buildConfig({
     fallbackLanguage: 'th',
     supportedLanguages: { th, en },
   },
-  collections: [CarModels, Promotions, News, Reviews, Branches, Media, SmartIssues, Users],
-  globals: [SiteSettings, PageContent],
+  collections: [...[CarModels, Promotions, News, Reviews, Branches, Media].map(keepPublicRead), SmartIssues, Users],
+  globals: [SiteSettings, PageContent].map(keepPublicRead),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
@@ -116,6 +128,15 @@ export default buildConfig({
           secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
         },
       },
+    }),
+    // 17 ธ.ค. 2026: ยืนยันตัวตน 2 ชั้น ล็อกอินแล้วต้องใส่รหัส 6 หลักจากแอป Google Authenticator
+    // ทุกคนต้องตั้งค่าครั้งแรก (forceSetup) | ต้องอยู่ท้ายสุดของรายการปลั๊กอินเสมอ
+    // ทำโทรศัพท์หาย: ผู้ดูแลล้างค่า totp_secret ของคนนั้นใน cms.users แล้วให้ตั้งใหม่
+    payloadTotp({
+      collection: 'users',
+      forceSetup: true,
+      forceWhiteBackgroundOnQrCode: true,
+      totp: { issuer: 'Hi-Class EV Car' },
     }),
   ],
   sharp: (await import('sharp')).default,

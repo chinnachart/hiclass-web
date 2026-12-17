@@ -62,9 +62,9 @@ export async function getAdminAlerts(payload: Payload, now: Date = new Date()): 
   // ── popup ──
   const s = settings as unknown as Record<string, unknown>
   if (s.popupEnabled) {
-    if (!s.popupImage) out.push({ level: 'red', text: 'ป๊อปอัพเปิดอยู่แต่ยังไม่มีรูป ลูกค้าจะไม่เห็นอะไร', href: '/admin/globals/site-settings' })
-    if (s.popupEnd && String(s.popupEnd) < dayStartIso) out.push({ level: 'amber', text: 'ป๊อปอัพหมดวันแล้วแต่ยังติ๊กเปิดอยู่ ปิดสวิตช์หรือเปลี่ยนรูปแคมเปญใหม่', href: '/admin/globals/site-settings' })
-    if (!s.popupEnd) out.push({ level: 'amber', text: 'ป๊อปอัพยังไม่ได้ใส่วันสิ้นสุด จะเด้งไปเรื่อยๆ จนกว่าจะมีคนมาปิด', href: '/admin/globals/site-settings' })
+    if (!s.popupImage) out.push({ level: 'red', text: 'ป๊อปอัพเปิดอยู่แต่ยังไม่มีรูป ลูกค้าจะไม่เห็นอะไร', href: '/admin-evcar/globals/site-settings' })
+    if (s.popupEnd && String(s.popupEnd) < dayStartIso) out.push({ level: 'amber', text: 'ป๊อปอัพหมดวันแล้วแต่ยังติ๊กเปิดอยู่ ปิดสวิตช์หรือเปลี่ยนรูปแคมเปญใหม่', href: '/admin-evcar/globals/site-settings' })
+    if (!s.popupEnd) out.push({ level: 'amber', text: 'ป๊อปอัพยังไม่ได้ใส่วันสิ้นสุด จะเด้งไปเรื่อยๆ จนกว่าจะมีคนมาปิด', href: '/admin-evcar/globals/site-settings' })
   }
 
   // ── สไลด์หน้าแรก: ข้อความที่อ้างวันที่ที่ผ่านไปแล้ว ──
@@ -81,7 +81,7 @@ export async function getAdminAlerts(payload: Payload, now: Date = new Date()): 
     out.push({
       level: 'red',
       text: `สไลด์หน้าแรก ${oldSlides.length} ใบ อ้างวันที่ที่ผ่านไปแล้ว ลูกค้ายังเห็นอยู่`,
-      href: '/admin/globals/site-settings',
+      href: '/admin-evcar/globals/site-settings',
       items: oldSlides.map(({ sl, i }) => `ใบที่ ${i + 1}: ${String(sl.kicker || sl.title || '').split('\n')[0].replace(/\*/g, '').slice(0, 40)}`),
     })
   }
@@ -89,34 +89,34 @@ export async function getAdminAlerts(payload: Payload, now: Date = new Date()): 
   // ── โปรโมชั่น ──
   const live = promos.docs.filter((p) => isPromoLiveToday(p, now))
   const expiringSoon = live.filter((p) => p.endDate && p.endDate <= in7)
-  if (expiringSoon.length) out.push({ level: 'amber', text: `${expiringSoon.length} โปรจะหมดอายุภายใน 7 วัน ต่ออายุหรือปล่อยให้หายเอง`, href: '/admin/collections/promotions', items: expiringSoon.map((p) => p.title) })
+  if (expiringSoon.length) out.push({ level: 'amber', text: `${expiringSoon.length} โปรจะหมดอายุภายใน 7 วัน ต่ออายุหรือปล่อยให้หายเอง`, href: '/admin-evcar/collections/promotions', items: expiringSoon.map((p) => p.title) })
   const promoNoImage = live.filter((p) => !p.image)
-  if (promoNoImage.length) out.push({ level: 'amber', text: `${promoNoImage.length} โปรที่แสดงอยู่ยังไม่ได้ใส่รูป การ์ดจะเป็นตัวหนังสือล้วน`, href: '/admin/collections/promotions', items: promoNoImage.map((p) => p.title) })
+  if (promoNoImage.length) out.push({ level: 'amber', text: `${promoNoImage.length} โปรที่แสดงอยู่ยังไม่ได้ใส่รูป การ์ดจะเป็นตัวหนังสือล้วน`, href: '/admin-evcar/collections/promotions', items: promoNoImage.map((p) => p.title) })
 
   // ── บทความร่าง ──
-  if (drafts.totalDocs) out.push({ level: 'amber', text: `บทความร่าง ${drafts.totalDocs} เรื่องรอตรวจและกดเผยแพร่`, href: '/admin/collections/news', items: drafts.docs.map((d) => String((d as { title?: string }).title || '')) })
+  if (drafts.totalDocs) out.push({ level: 'amber', text: `บทความร่าง ${drafts.totalDocs} เรื่องรอตรวจและกดเผยแพร่`, href: '/admin-evcar/collections/news', items: drafts.docs.map((d) => String((d as { title?: string }).title || '')) })
 
   // ── รุ่นรถ ──
   const pub = models.docs.filter((m) => m.published)
   const noImage = pub.filter((m) => !m.heroImage)
-  if (noImage.length) out.push({ level: 'red', text: `${noImage.length} รุ่นยังไม่มีรูปหลัก เว็บแสดงเงารถแทน`, href: '/admin/collections/car-models', items: noImage.map(name) })
+  if (noImage.length) out.push({ level: 'red', text: `${noImage.length} รุ่นยังไม่มีรูปหลัก เว็บแสดงเงารถแทน`, href: '/admin-evcar/collections/car-models', items: noImage.map(name) })
   const hidden = models.docs.filter((m) => !m.published)
-  if (hidden.length) out.push({ level: 'amber', text: `${hidden.length} รุ่นถูกซ่อนจากเว็บอยู่ (ไม่ได้ติ๊ก "แสดงบนเว็บ")`, href: '/admin/collections/car-models', items: hidden.map(name) })
+  if (hidden.length) out.push({ level: 'amber', text: `${hidden.length} รุ่นถูกซ่อนจากเว็บอยู่ (ไม่ได้ติ๊ก "แสดงบนเว็บ")`, href: '/admin-evcar/collections/car-models', items: hidden.map(name) })
   const variantNoNote = pub.flatMap((m) => (m.variants || []).filter((v) => !v.note).map((v) => `${m.name} ${v.name}`))
-  if (variantNoNote.length) out.push({ level: 'amber', text: `รุ่นย่อย ${variantNoNote.length} รุ่นยังไม่มี "จุดเด่นสั้นๆ"`, href: '/admin/collections/car-models', items: variantNoNote })
+  if (variantNoNote.length) out.push({ level: 'amber', text: `รุ่นย่อย ${variantNoNote.length} รุ่นยังไม่มี "จุดเด่นสั้นๆ"`, href: '/admin-evcar/collections/car-models', items: variantNoNote })
   const colorNoImage = pub.flatMap((m) => (m.colors || []).filter((c) => !c.image).map((c) => `${m.name} ${c.name}`))
-  if (colorNoImage.length) out.push({ level: 'amber', text: `สีรถ ${colorNoImage.length} สียังไม่มีรูป`, href: '/admin/collections/car-models', items: colorNoImage })
+  if (colorNoImage.length) out.push({ level: 'amber', text: `สีรถ ${colorNoImage.length} สียังไม่มีรูป`, href: '/admin-evcar/collections/car-models', items: colorNoImage })
   const noSpecs = pub.filter((m) => !(m.specs || []).length)
-  if (noSpecs.length) out.push({ level: 'amber', text: `${noSpecs.length} รุ่นยังไม่มีตารางสเปก`, href: '/admin/collections/car-models', items: noSpecs.map(name) })
+  if (noSpecs.length) out.push({ level: 'amber', text: `${noSpecs.length} รุ่นยังไม่มีตารางสเปก`, href: '/admin-evcar/collections/car-models', items: noSpecs.map(name) })
   const stale = pub.filter((m) => m.updatedAt < staleIso)
-  if (stale.length) out.push({ level: 'amber', text: `${stale.length} รุ่นไม่ได้แก้ข้อมูลเกิน ${STALE_DAYS} วัน ให้เช็คราคาและรุ่นย่อยกับเรเว่`, href: '/admin/prices', items: stale.map(name) })
+  if (stale.length) out.push({ level: 'amber', text: `${stale.length} รุ่นไม่ได้แก้ข้อมูลเกิน ${STALE_DAYS} วัน ให้เช็คราคาและรุ่นย่อยกับเรเว่`, href: '/admin-evcar/prices', items: stale.map(name) })
 
   // ── คลังรูป ──
   const docs = media.docs as { filename?: string | null; alt?: string | null; width?: number | null }[]
   const small = docs.filter((d) => d.width && d.width < MIN_WIDTH)
-  if (small.length) out.push({ level: 'amber', text: `รูป ${small.length} รูปกว้างไม่ถึง ${MIN_WIDTH} px อาจแตกบนจอคอม`, href: '/admin/collections/media', items: small.slice(0, 8).map((d) => `${d.filename} (${d.width} px)`), total: small.length })
+  if (small.length) out.push({ level: 'amber', text: `รูป ${small.length} รูปกว้างไม่ถึง ${MIN_WIDTH} px อาจแตกบนจอคอม`, href: '/admin-evcar/collections/media', items: small.slice(0, 8).map((d) => `${d.filename} (${d.width} px)`), total: small.length })
   const noAlt = docs.filter((d) => !d.alt || d.alt.trim() === autoAlt(d.filename))
-  if (noAlt.length) out.push({ level: 'amber', text: `รูป ${noAlt.length} รูปยังไม่ได้เขียนคำอธิบายรูปเอง (ระบบเติมจากชื่อไฟล์ให้) Google จะเข้าใจรูปน้อยลง`, href: '/admin/collections/media' })
+  if (noAlt.length) out.push({ level: 'amber', text: `รูป ${noAlt.length} รูปยังไม่ได้เขียนคำอธิบายรูปเอง (ระบบเติมจากชื่อไฟล์ให้) Google จะเข้าใจรูปน้อยลง`, href: '/admin-evcar/collections/media' })
 
   return out.sort((a, b) => (a.level === b.level ? 0 : a.level === 'red' ? -1 : 1))
 }

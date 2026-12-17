@@ -17,6 +17,7 @@ import * as migration_20261119_120000_add_smart_issues from './20261119_120000_a
 import * as migration_20261119_130000_add_smart_issue_position from './20261119_130000_add_smart_issue_position';
 import * as migration_20261217_120000_add_branch_visit_info from './20261217_120000_add_branch_visit_info';
 import * as migration_20261217_130000_news_versions_sources from './20261217_130000_news_versions_sources';
+import * as migration_20261217_140000_admin_totp from './20261217_140000_admin_totp';
 
 export const migrations = [
   {
@@ -113,5 +114,10 @@ export const migrations = [
     up: migration_20261217_130000_news_versions_sources.up,
     down: migration_20261217_130000_news_versions_sources.down,
     name: '20261217_130000_news_versions_sources',
+  },
+  {
+    up: migration_20261217_140000_admin_totp.up,
+    down: migration_20261217_140000_admin_totp.down,
+    name: '20261217_140000_admin_totp',
   },
 ];

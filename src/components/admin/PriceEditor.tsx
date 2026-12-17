@@ -140,7 +140,7 @@ export function PriceEditor({ rows, rate, downPercent, term }: { rows: PriceRow[
           return (
             <div className={`hc-tr${dirty ? ' hc-tr--dirty' : ''}${showRental ? ' hc-tr--rental' : ''}`} key={r.id}>
               <span className="hc-td-name">
-                <Link href={`/admin/collections/car-models/${r.id}`}>{r.name}</Link>
+                <Link href={`/admin-evcar/collections/car-models/${r.id}`}>{r.name}</Link>
                 <small>{r.tagline}{!r.hasImage ? ' | ยังไม่มีรูป' : ''}</small>
               </span>
               <span data-label="ราคาเริ่มต้น (บาท)">

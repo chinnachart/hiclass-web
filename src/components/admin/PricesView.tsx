@@ -4,7 +4,7 @@ import { Gutter, SetStepNav } from '@payloadcms/ui'
 import { PriceEditor } from './PriceEditor'
 import { financeTable } from '@/lib/finance'
 
-/** หน้า "แก้ราคาทุกรุ่นในหน้าเดียว" — /admin/prices */
+/** หน้า "แก้ราคาทุกรุ่นในหน้าเดียว" — /admin-evcar/prices */
 export async function PricesView(props: AdminViewServerProps) {
   const { initPageResult, params, searchParams } = props
   const { req, permissions, visibleEntities } = initPageResult

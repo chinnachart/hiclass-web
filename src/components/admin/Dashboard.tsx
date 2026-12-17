@@ -30,10 +30,10 @@ export async function Dashboard(props: AdminViewServerProps) {
   const th = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) : '')
 
   const tasks = [
-    { href: '/admin/prices', title: 'แก้ราคารถ', desc: 'แก้ราคาเริ่มต้นทุกรุ่นในหน้าเดียว ค่างวดคำนวณให้', icon: 'car', hot: true },
-    { href: '/admin/collections/promotions/create', title: 'เพิ่มโปรโมชั่น', desc: 'ใส่หัวข้อ รูป วันเริ่ม–สิ้นสุด แล้วขึ้นเว็บทันที', icon: 'tag' },
-    { href: '/admin/collections/media/create', title: 'อัปโหลดรูป', desc: 'ลากรูปมาวาง ระบบย่อและแปลงเป็น WebP ให้เอง', icon: 'image' },
-    { href: '/admin/collections/branches', title: 'แก้ข้อมูลสาขา', desc: 'เบอร์โทร เวลาเปิด-ปิด ที่อยู่ แผนที่', icon: 'pin' },
+    { href: '/admin-evcar/prices', title: 'แก้ราคารถ', desc: 'แก้ราคาเริ่มต้นทุกรุ่นในหน้าเดียว ค่างวดคำนวณให้', icon: 'car', hot: true },
+    { href: '/admin-evcar/collections/promotions/create', title: 'เพิ่มโปรโมชั่น', desc: 'ใส่หัวข้อ รูป วันเริ่ม–สิ้นสุด แล้วขึ้นเว็บทันที', icon: 'tag' },
+    { href: '/admin-evcar/collections/media/create', title: 'อัปโหลดรูป', desc: 'ลากรูปมาวาง ระบบย่อและแปลงเป็น WebP ให้เอง', icon: 'image' },
+    { href: '/admin-evcar/collections/branches', title: 'แก้ข้อมูลสาขา', desc: 'เบอร์โทร เวลาเปิด-ปิด ที่อยู่ แผนที่', icon: 'pin' },
   ]
 
   // Payload ห่อหน้าแดชบอร์ดด้วยเทมเพลตมาตรฐาน (เมนูซ้าย/หัวบน) ให้อยู่แล้ว
@@ -44,7 +44,7 @@ export async function Dashboard(props: AdminViewServerProps) {
             <h1 className="hc-dash__title">สวัสดี{user?.email ? ` คุณ${user.email.split('@')[0]}` : ''}</h1>
             <p className="hc-dash__sub">วันนี้อยากทำอะไร? ทุกอย่างที่แก้ที่นี่ขึ้นบนเว็บภายในไม่กี่วินาที</p>
           </div>
-          <Link className="hc-btn hc-btn--red" href="/admin/collections/promotions/create">
+          <Link className="hc-btn hc-btn--red" href="/admin-evcar/collections/promotions/create">
             <Ic name="plus" size={16} color="#fff" /> เพิ่มโปรโมชั่นใหม่
           </Link>
         </div>
@@ -63,7 +63,7 @@ export async function Dashboard(props: AdminViewServerProps) {
           <div className="hc-panel">
             <div className="hc-panel__head">
               <h2>โปรโมชั่นที่แสดงบนเว็บ ({live.length})</h2>
-              <Link href="/admin/collections/promotions">ดูทั้งหมด</Link>
+              <Link href="/admin-evcar/collections/promotions">ดูทั้งหมด</Link>
             </div>
             {live.length === 0 ? <p className="hc-muted">ยังไม่มีโปรโมชั่นที่แสดงอยู่ — กด "เพิ่มโปรโมชั่นใหม่"</p> : null}
             {live.map((p) => (
@@ -73,7 +73,7 @@ export async function Dashboard(props: AdminViewServerProps) {
                   <div className="hc-row__title">{p.title}{p.featured ? <span className="hc-pill">เด่น</span> : null}</div>
                   <div className="hc-row__sub">{p.endDate ? `หมดอายุ ${th(p.endDate)}` : 'ไม่มีวันหมด'}</div>
                 </div>
-                <Link className="hc-btn hc-btn--ghost" href={`/admin/collections/promotions/${p.id}`}><Ic name="edit" size={14} /> แก้ไข</Link>
+                <Link className="hc-btn hc-btn--ghost" href={`/admin-evcar/collections/promotions/${p.id}`}><Ic name="edit" size={14} /> แก้ไข</Link>
               </div>
             ))}
             {expired.length > 0 ? (

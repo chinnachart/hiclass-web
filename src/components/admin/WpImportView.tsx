@@ -3,7 +3,7 @@ import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter, SetStepNav } from '@payloadcms/ui'
 import { WpImport } from './WpImport'
 
-/** หน้า "ย้ายรูปจากเว็บเก่า" — /admin/wp-import */
+/** หน้า "ย้ายรูปจากเว็บเก่า" — /admin-evcar/wp-import */
 export function WpImportView(props: AdminViewServerProps) {
   const { initPageResult, params, searchParams } = props
   const { req, permissions, visibleEntities } = initPageResult

@@ -144,7 +144,7 @@ export function WpImport({ defaultDomain }: { defaultDomain: string }) {
           <b>{error}</b>
           <p>
             ถ้าเว็บเก่าปิด REST API อยู่ ให้ใช้วิธีสำรอง: ดาวน์โหลดรูปจากหน้า คลังสื่อ ของ WordPress ลงเครื่อง
-            แล้วลากมาอัปโหลดที่ <Link href="/admin/collections/media">คลังรูปภาพ</Link> ได้เลย
+            แล้วลากมาอัปโหลดที่ <Link href="/admin-evcar/collections/media">คลังรูปภาพ</Link> ได้เลย
           </p>
         </div>
       ) : null}
@@ -194,7 +194,7 @@ export function WpImport({ defaultDomain }: { defaultDomain: string }) {
                   ))}
                 </ul>
               ) : null}
-              <Link href="/admin/collections/media" className="hc-btn">
+              <Link href="/admin-evcar/collections/media" className="hc-btn">
                 <Ic name="image" size={16} /> ไปที่คลังรูปภาพ
               </Link>
             </div>
