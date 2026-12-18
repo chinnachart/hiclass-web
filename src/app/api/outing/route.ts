@@ -22,7 +22,7 @@ const bad = (message: string) => NextResponse.json({ message }, { status: 400 })
 const oneOf = (v: string, list: readonly string[]) => list.includes(v)
 const pickList = (v: unknown, allowed: readonly string[]) => (Array.isArray(v) ? [...new Set(v.map((x) => String(x)).filter((x) => allowed.includes(x)))] : [])
 
-/** แบบสำรวจเข้าร่วม Outing ปีใหม่ 2570 (/outing-2570) → public.outing_survey */
+/** แบบสำรวจเข้าร่วม Outing ปีใหม่ 2570 (/outing-2570 รอบ 1 และ /outing-2570/r2 รอบ 2) → public.outing_survey */
 export async function POST(req: Request) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown'
   if (rateLimited(ip)) return NextResponse.json({ message: 'ส่งถี่เกินไป รบกวนรอสักครู่แล้วลองใหม่' }, { status: 429 })
@@ -45,7 +45,8 @@ export async function POST(req: Request) {
   if (!branch) return bad('กรุณาเลือกสาขา')
   if (body.attend !== true && body.attend !== false) return bad('กรุณาเลือกว่าจะเข้าร่วมกิจกรรมหรือไม่')
 
-  let row: Record<string, unknown> = { full_name: fullName, department, position, branch, attend: body.attend, ip }
+  const round = body.round === 2 ? 2 : 1 // รอบ 2 = ลิงก์เก็บตก /outing-2570/r2
+  let row: Record<string, unknown> = { full_name: fullName, department, position, branch, attend: body.attend, ip, round }
   if (body.attend === true) {
     const religion = str(body.religion, 60)
     const foodLimit = str(body.foodLimit, 500)

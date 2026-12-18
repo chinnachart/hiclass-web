@@ -39,7 +39,7 @@ function RadioOther({ name, label, options, value, other, onValue, onOther }: {
 }
 
 /** แบบสำรวจเข้าร่วมกิจกรรม Outing ปีใหม่ 2570 → /api/outing */
-export default function OutingForm() {
+export default function OutingForm({ round = 1 }: { round?: 1 | 2 }) {
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
   const [message, setMessage] = useState('')
   const [dept, setDept] = useState('')
@@ -88,6 +88,7 @@ export default function OutingForm() {
           ackCost: fd.get('ackCost') === 'on',
           ackAbsent: fd.get('ackAbsent') === 'on',
           absentReason: fd.get('absentReason'),
+          round,
           hp: fd.get('website') || '',
           t: fd.get('_t') || '',
         }),

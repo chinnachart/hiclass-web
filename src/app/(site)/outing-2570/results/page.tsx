@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import OutingDeleteButton from '@/components/OutingDeleteButton'
-import { fetchOutingRows, latestPerPerson, outingKeyOk, OUTING_COLS, type OutingRow } from '@/lib/outingData'
+import { fetchOutingRows, latestPerPerson, nameKey, outingKeyRound, OUTING_COLS, type OutingRow } from '@/lib/outingData'
 
-// หน้าดูผลแบบสำรวจ Outing 2570 — เข้าได้เฉพาะลิงก์ที่มี ?key= ถูกต้อง (คีย์ผิด = 404)
+// หน้าดูผลแบบสำรวจ Outing 2570 — เข้าได้เฉพาะลิงก์ที่มี ?key= ถูกต้อง (คีย์ผิด = 404) | คีย์รอบ 1 กับรอบ 2 แยกกัน เห็นเฉพาะรอบตัวเอง
 export const metadata: Metadata = {
   title: 'ผลแบบสำรวจ Outing ปีใหม่ 2570',
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
@@ -54,16 +54,22 @@ function Bars({ title, data, total }: { title: string; data: [string, number][];
 export default async function OutingResults({ searchParams }: { searchParams: Promise<{ key?: string }> }) {
   const sp = await searchParams
   const key = sp.key || ''
-  if (!outingKeyOk(key)) notFound()
-  const all = await fetchOutingRows()
-  if (!all) {
+  const round = outingKeyRound(key)
+  if (!round) notFound()
+  const every = await fetchOutingRows()
+  if (!every) {
     return (
       <main className="container section">
         <p>อ่านข้อมูลไม่สำเร็จ ลองรีเฟรชอีกครั้ง</p>
       </main>
     )
   }
+  // คีย์รอบไหน เห็นเฉพาะคำตอบรอบนั้น (ข้อมูลเก่าก่อนมีรอบ 2 = รอบ 1)
+  const all = every.filter((r) => (r.round || 1) === round)
   const rows = latestPerPerson(all)
+  const r1Names = new Set(every.filter((r) => (r.round || 1) === 1).map((r) => nameKey(r.full_name)))
+  const inR1 = (r: OutingRow) => round === 2 && r1Names.has(nameKey(r.full_name))
+  const dupR1 = rows.filter(inR1).length
   const yes = rows.filter((r) => r.attend)
   const no = rows.filter((r) => !r.attend)
   const drinkers = yes.filter((r) => r.alcohol === 'ดื่ม')
@@ -76,11 +82,16 @@ export default async function OutingResults({ searchParams }: { searchParams: Pr
   return (
     <main className="container section" style={{ display: 'grid', gap: 16 }}>
       <div>
-        <h1 style={{ fontSize: 26 }}>ผลแบบสำรวจ Outing ปีใหม่ 2570</h1>
+        <h1 style={{ fontSize: 26 }}>ผลแบบสำรวจ Outing ปีใหม่ 2570{round === 2 ? ' รอบ 2 (เก็บตก)' : ' รอบ 1'}</h1>
         <p className="mute" style={{ fontSize: 14 }}>
           นับคำตอบล่าสุดของแต่ละคน (คำตอบทั้งหมดที่ส่งเข้ามา {all.length} ครั้ง) |{' '}
-          <a href={`/api/outing/export?key=${encodeURIComponent(key)}&dl=1`} style={{ color: 'var(--red)', fontWeight: 600 }}>ดาวน์โหลด CSV ทุกคำตอบ</a>
+          <a href={`/api/outing/export?key=${encodeURIComponent(key)}&dl=1`} style={{ color: 'var(--red)', fontWeight: 600 }}>ดาวน์โหลด CSV ทุกคำตอบ{round === 2 ? 'รอบ 2' : 'รอบ 1'}</a>
         </p>
+        {round === 2 && (
+          <p className="mute" style={{ fontSize: 14, marginTop: 4 }}>
+            หน้านี้นับเฉพาะคนที่ลงทะเบียนผ่านลิงก์รอบ 2 | ชื่อที่ซ้ำกับรอบ 1 มี {dupR1} คน (ขึ้นป้าย เคยตอบรอบ 1 ในตาราง ตรวจว่าเปลี่ยนคำตอบหรือกรอกซ้ำ)
+          </p>
+        )}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
         {stat.map(([k, n]) => (
@@ -116,11 +127,11 @@ export default async function OutingResults({ searchParams }: { searchParams: Pr
         <p className="mute" style={{ fontSize: 13, marginBottom: 8 }}>คำตอบทดสอบหรือคำตอบที่กรอกผิด กดปุ่มลบหน้าแถวได้ ลบแล้วกู้คืนไม่ได้</p>
         <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 900 }}>
           <thead>
-            <tr><th style={th}>ลบ</th>{OUTING_COLS.map(([h]) => <th key={h} style={th}>{h}</th>)}</tr>
+            <tr><th style={th}>ลบ</th>{round === 2 && <th style={th}>เทียบรอบ 1</th>}{OUTING_COLS.map(([h]) => <th key={h} style={th}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {list.map((r) => (
-              <tr key={r.id}><td style={td}><OutingDeleteButton id={r.id} name={r.full_name} accessKey={key} /></td>{OUTING_COLS.map(([h, f]) => <td key={h} style={td}>{f(r)}</td>)}</tr>
+              <tr key={r.id}><td style={td}><OutingDeleteButton id={r.id} name={r.full_name} accessKey={key} /></td>{round === 2 && <td style={{ ...td, whiteSpace: 'nowrap', color: inR1(r) ? 'var(--red)' : undefined, fontWeight: inR1(r) ? 600 : undefined }}>{inR1(r) ? 'เคยตอบรอบ 1' : 'ใหม่'}</td>}{OUTING_COLS.map(([h, f]) => <td key={h} style={td}>{f(r)}</td>)}</tr>
             ))}
           </tbody>
         </table>
