@@ -40,6 +40,8 @@ h1, h2, h3, h4, .display { font-family: var(--font-display); font-weight: 600; m
 p { margin: 0; }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
+/* รูปในเนื้อข่าว (rich text): ความสูงตามสัดส่วนจริง ไม่ให้ยืดตาม height ที่ติดมากับ img (18 ธ.ค. 2026) */
+.rich img, .rich-img { width: 100%; height: auto; border-radius: 12px; margin: 12px 0; }
 button { font: inherit; color: inherit; cursor: pointer; }
 input, select, textarea { font: inherit; color: inherit; }
 ::selection { background: var(--red-soft); }

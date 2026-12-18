@@ -33,9 +33,24 @@ const internalDocToHref = ({ linkNode }: { linkNode: { fields?: { doc?: { relati
   if (doc?.relationTo === 'promotions') return base
   return key ? `${base}/${key}` : base
 }
+// 18 ธ.ค. 2026: รูปในเนื้อข่าวบนจอคอมถูกยืดสูง (img มี height=900 ติดมา แต่ CSS ย่อแค่ความกว้าง) และบนมือถือถูกตัดขอบ
+// (ตัวแปลงเดิมใช้ไซซ์ thumb 400x250 ที่ครอบรูปเป็น 16:10) | แก้: ใช้เฉพาะไซซ์ที่ไม่ครอบ (card + ต้นฉบับ) และให้ความสูงตามสัดส่วนจริงเสมอ
+type UpDoc = { url?: string | null; alt?: string | null; filename?: string | null; mimeType?: string | null; width?: number | null; height?: number | null; sizes?: Record<string, { url?: string | null; width?: number | null } | undefined> | null }
 const richConverters: JSXConvertersFunction = ({ defaultConverters }) => ({
   ...defaultConverters,
   ...LinkJSXConverter({ internalDocToHref }),
+  upload: ({ node }) => {
+    const n = node as unknown as { value?: UpDoc | number | null; fields?: { alt?: string } | null }
+    const d = n.value
+    if (!d || typeof d !== 'object' || !d.url) return null
+    if (!String(d.mimeType || '').startsWith('image')) return <a href={d.url} rel="noopener noreferrer">{d.filename}</a>
+    const card = d.sizes?.card
+    const srcSet = [card?.url && card.width ? `${card.url} ${card.width}w` : '', d.width ? `${d.url} ${d.width}w` : ''].filter(Boolean).join(', ')
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img className="rich-img" src={d.url} srcSet={srcSet || undefined} sizes="(max-width: 860px) 100vw, 820px" alt={n.fields?.alt || d.alt || ''} width={d.width || undefined} height={d.height || undefined} loading="lazy" decoding="async" />
+    )
+  },
 })
 
 export const dynamic = 'force-dynamic'
